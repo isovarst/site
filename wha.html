@@ -821,87 +821,31 @@ input[type="range"].pf-range-active{touch-action:none}
   border-radius:28px;
   background:var(--pf-glass);
   box-shadow:0 25px 80px rgba(0,0,0,.30);
-  backdrop-filter:blur(20px) saturate(125%);
-  -webkit-backdrop-filter:blur(20px) saturate(125%);
+  backdrop-filter:blur(10px) saturate(115%);
+  -webkit-backdrop-filter:blur(10px) saturate(115%);
   transform-style:preserve-3d;
 }
-.pf-card::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
-  background:conic-gradient(from var(--pf-angle),
-    transparent 0deg,transparent 285deg,
-    rgba(255,255,255,.05) 310deg,
-    rgba(255,255,255,.95) 330deg,
-    rgba(255,255,255,.18) 345deg,
-    transparent 360deg);
-  animation:pfBorderTravel 5s linear infinite;
-  pointer-events:none;z-index:3;
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-}
-.pf-card::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  background:radial-gradient(circle at var(--pf-mx,50%) var(--pf-my,50%),rgba(255,255,255,.09),transparent 45%);
-  pointer-events:none;z-index:-1;
-}
-@keyframes pfBorderTravel{to{--pf-angle:360deg}}
+.pf-card::before,.pf-card::after{display:none!important}
 
-/* ---------- profile hero (Arb) ---------- */
+/* ---------- profile hero removed ---------- */
 #viewGames{padding-top:6px}
-.pf-hero{
-  width:550px;max-width:100%;margin:14px auto 18px;
-  perspective:1100px;transform-style:preserve-3d;will-change:transform;
-}
-.pf-profile{min-height:310px;padding:35px 35px 58px}
-.pf-profile-content{display:flex;align-items:center;gap:28px;position:relative;z-index:1;transform:translateZ(45px)}
-.pf-avatar{
-  width:125px;height:125px;flex-shrink:0;border-radius:50%;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(255,255,255,.14);
-  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.02));
-  box-shadow:0 10px 30px rgba(0,0,0,.4);
-  transform:translateZ(25px);
-}
-.pf-avatar img{width:100%;height:100%;display:block;object-fit:cover}
-.pf-info{min-width:0;flex:1}
-.pf-name{
-  min-height:37px;display:flex;align-items:center;
-  font-size:29px;font-weight:700;letter-spacing:-1px;
-}
-.pf-username{color:#888;font-size:13px;margin-top:5px}
-.pf-cursor{display:inline-block;margin-left:3px;font-weight:400;animation:pfBlink .5s steps(2,start) infinite}
-@keyframes pfBlink{to{visibility:hidden}}
-.pf-status{
-  display:inline-flex;align-items:center;gap:9px;margin-top:17px;
-  color:#b8bec7;font-size:12px;
-}
-.pf-status-dot{
-  width:9px;height:9px;flex-shrink:0;border-radius:50%;
-  background:#23a55a;box-shadow:0 0 5px #23a55a,0 0 12px rgba(35,165,90,.75),0 0 22px rgba(35,165,90,.45);
-}
-.pf-activity{margin-top:7px;color:rgba(255,255,255,.48);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
-.pf-divider{height:1px;width:100%;background:rgba(255,255,255,.09);margin:28px 0 20px}
-.pf-quote-area{min-height:25px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;transform:translateZ(25px)}
-.pf-quote{color:#aaa;font-size:13px;letter-spacing:.1px;min-height:18px;overflow-wrap:anywhere}
-.pf-views{
-  position:absolute;left:24px;bottom:17px;display:flex;align-items:center;gap:7px;
-  color:rgba(255,255,255,.45);font-size:11px;font-variant-numeric:tabular-nums;z-index:4;
-}
-.pf-views svg{width:15px;height:15px;fill:currentColor;opacity:.7}
-.pf-footer{position:absolute;right:24px;bottom:17px;color:#555;font-size:10px;z-index:4}
-.pf-discord{
-  position:absolute;right:35px;top:35px;width:46px;height:46px;
-  display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(255,255,255,.12);border-radius:12px;
-  background:rgba(255,255,255,.06);cursor:pointer;z-index:4;
-  transform:translateZ(35px);transition:background-color .2s ease,box-shadow .2s ease;
-}
-.pf-discord:hover{background:rgba(255,255,255,.14);box-shadow:0 5px 18px rgba(0,0,0,.2)}
-.pf-discord svg{width:19px;height:19px;fill:#fff}
 
 /* ---------- my web ports ---------- */
 .pf-ports{
   width:100%;margin:0 auto 18px;padding:18px 22px 20px;
   border-radius:22px;overflow:hidden;
+  transition:opacity .25s ease,transform .25s ease,max-height .25s ease,margin .25s ease,padding .25s ease;
+  max-height:320px;
+}
+.pf-ports.pf-hidden{
+  opacity:0;
+  transform:translateY(-8px);
+  max-height:0;
+  margin:0;
+  padding-top:0;
+  padding-bottom:0;
+  border-width:0;
+  pointer-events:none;
 }
 .pf-ports-label{
   position:relative;z-index:1;color:#9aa0a8;font-size:10px;
@@ -952,8 +896,8 @@ input[type="range"].pf-range-active{touch-action:none}
 header{
   background:var(--pf-glass-strong)!important;
   border-bottom:1px solid var(--pf-line)!important;
-  backdrop-filter:blur(22px) saturate(130%);
-  -webkit-backdrop-filter:blur(22px) saturate(130%);
+  backdrop-filter:blur(10px) saturate(115%);
+  -webkit-backdrop-filter:blur(10px) saturate(115%);
 }
 .header-content{max-width:1180px}
 .tab{
@@ -981,7 +925,7 @@ summary:hover{background:rgba(255,255,255,.07)!important;border-radius:8px}
 #container{
   border:1px solid var(--pf-line)!important;border-radius:18px;
   padding:6px;background:rgba(8,9,11,.30);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .zone-item{
   background:rgba(8,9,11,.34)!important;
@@ -998,16 +942,28 @@ body.gv .zone-item:hover{border-color:rgba(255,255,255,.35)!important}
   background:var(--pf-glass-strong)!important;
   border:1px solid var(--pf-line)!important;
   border-radius:18px!important;
-  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   color:var(--pf-white);
 }
 .popup-header,.chat-head{background:rgba(8,9,11,.72)!important;border-bottom:1px solid var(--pf-line)!important}
 
 #zoneViewer{background:#050505!important}
-.zone-header{background:rgba(8,9,11,.88)!important;border-bottom:1px solid var(--pf-line)!important;backdrop-filter:blur(18px)}
+.zone-header{background:rgba(8,9,11,.92)!important;border-bottom:1px solid var(--pf-line)!important;backdrop-filter:blur(8px)}
 #zoneFrame{background:#050505!important}
 
 /* ---------- custom four-corner cursor ---------- */
+.pf-cursor-hint{
+  position:fixed;left:14px;bottom:14px;z-index:2147482999;
+  padding:8px 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(10,12,16,.52);
+  color:rgba(255,255,255,.72);font:500 11px/1.2 Inter,system-ui,sans-serif;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease,background-color .2s ease,color .2s ease;
+}
+.pf-cursor-hint.show{opacity:.72;transform:translateY(0);pointer-events:auto}
+.pf-cursor-hint:hover{opacity:1;background:rgba(16,20,28,.72);color:#fff}
+html.game-active .pf-cursor-hint,html:not(.pf-cursor-on) .pf-cursor-hint{opacity:0!important;pointer-events:none!important;transform:translateY(6px)}
 @media (hover:hover) and (pointer:fine){
   html.pf-cursor-on,html.pf-cursor-on *{cursor:none!important}
   .pf-cursor-frame{
@@ -1030,31 +986,13 @@ input[type="range"]{touch-action:none}
 html.game-active .pf-background,html.game-active .pf-overlay{display:none!important}
 
 @media (max-width:520px){
-  .pf-profile{padding:25px 25px 58px;min-height:280px}
-  .pf-profile-content{gap:18px}
-  .pf-avatar{width:90px;height:90px}
-  .pf-name{font-size:25px}
-  .pf-discord{top:18px;right:18px;width:42px;height:42px}
-  .pf-views{left:19px}
-  .pf-footer{right:19px}
   .pf-ports{padding:16px}
   .pf-ports-grid{gap:8px}
   .pf-port{padding:12px 5px 10px}
   .pf-port-cover{width:44px;height:44px;border-radius:12px;font-size:18px}
 }
-@media (max-width:370px){
-  .pf-profile-content{flex-direction:column;align-items:flex-start}
-}
-@media (max-height:680px){
-  .pf-hero{zoom:.9}
-}
-@media (max-height:560px){
-  .pf-hero{zoom:.78}
-}
 @media (prefers-reduced-motion:reduce){
-  .pf-card::before{animation:none}
-  .pf-port,.pf-port:hover{transform:none}
-  .pf-cursor{animation:none}
+  .pf-port,.pf-port:hover,.pf-ports,.pf-cursor-hint{transition:none;transform:none}
 }
 
 </style>
@@ -1064,6 +1002,7 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
 <video id="pfBackground" class="pf-background" src="https://raw.githubusercontent.com/isovarst/Portfolio/main/Nissan%20Silvia%20S13%20Gloomy%20Rain%20Live%20Wallpaper%204K%20%281%29.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
 <div id="pfOverlay" class="pf-overlay" aria-hidden="true"></div>
 <div id="pfCursor" class="pf-cursor-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<button id="pfCursorHint" class="pf-cursor-hint" type="button" aria-label="Revert to normal mouse cursor">Prefer normal mouse? Click to revert</button>
 
 
 <div id="whatsNew" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
@@ -1076,39 +1015,50 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
 
     <div class="wn-body">
         <div class="wn-sec">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWeIzC2Bk1ySFe69zWY1T6izWdLDgdsIew79dLV2NKVw&s"
-              alt="Cinejoy"
-              style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;"
-            >
-            <div>
-              <b style="font-size:1.2em;display:block;margin-bottom:7px;">
-                CINEJOY ADDED
-              </b>
-              <span style="font-size:0.92em;line-height:1.6;">
-                Cinejoy was added — a new streaming platform for free. Movies and shows, right in the launcher.
-              </span>
-            </div>
-          </div>
-
           <h4>BIG UPDATE</h4>
 
-          <div style="margin-bottom:25px;">
-            <b style="font-size:1.8em;display:block;color:#fff;margin-bottom:12px;">
-              CORK7 ADDED
-            </b>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px;">
+            <div>
+              <b style="font-size:1.35em;display:block;color:#fff;margin-bottom:8px;">CORK7 ADDED</b>
+              <img
+                src="https://cork7.com/brand/cork7-share.jpg"
+                alt="Cork7"
+                style="display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;"
+              >
+            </div>
 
-            <img
-              src="https://cork7.com/brand/cork7-share.jpg"
-              alt="Cork7"
-              style="display:block;width:100%;max-width:650px;height:auto;object-fit:cover;border-radius:10px;margin-bottom:12px;"
-            >
+            <div>
+              <b style="font-size:1.35em;display:block;color:#fff;margin-bottom:8px;">CINEJOY ADDED</b>
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWeIzC2Bk1ySFe69zWY1T6izWdLDgdsIew79dLV2NKVw&s"
+                alt="Cinejoy"
+                style="display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;"
+              >
+            </div>
+
+            <div>
+              <b style="font-size:1.35em;display:block;color:#fff;margin-bottom:8px;">LIVE TV 2 ADDED</b>
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAY4pXpdH4KhhROoFeCTGgQwiPWocTqmLOtvEQG_h6fQ&s=10"
+                alt="Live TV 2"
+                style="display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;"
+              >
+            </div>
+
+            <div>
+              <b style="font-size:1.35em;display:block;color:#fff;margin-bottom:8px;">NBA 2K12 ADDED</b>
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQteYCC29ltpp6ag8KcYFxoqD2X6xYORCq98ixojT5bxb0uSDzEW5altx5t&s=10"
+                alt="NBA 2K12"
+                style="display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;"
+              >
+            </div>
           </div>
 
           <h4>NEW GAMES</h4>
 
           <p style="color:#fff;line-height:1.7;margin-bottom:20px;">
+            NBA 2K12<br>
             Subway Surfers Classic<br>
             DEEEER Simulator<br>
             Don't Sleep with the Fishes<br>
@@ -1208,30 +1158,7 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
 <main>
 
   <section class="view on" id="viewGames">
-    
-<div class="pf-hero" id="pfHero">
-  <section class="pf-card pf-profile" aria-label="Arb portfolio profile">
-    <div class="pf-profile-content">
-      <div class="pf-avatar"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR43GdSI-vXUARMZ1apDyP1z5Zdg51TkzaeTpQH26RQAQ&s=10" alt="Arb's Discord avatar"></div>
-      <div class="pf-info">
-        <div class="pf-name"><span id="pfTypedName"></span><span class="pf-cursor" aria-hidden="true">|</span></div>
-        <div class="pf-username">@arb_i</div>
-        <div class="pf-status"><span class="pf-status-dot" aria-hidden="true"></span><span>Online</span></div>
-        <div class="pf-activity">playing games locally</div>
-      </div>
-    </div>
-
-    <a class="pf-discord" href="https://discord.com/users/1548499637936197673" target="_blank" rel="noopener noreferrer" title="Open Discord profile" aria-label="Open Discord profile">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.73 5.1a18.2 18.2 0 0 0-4.5-1.4l-.55 1.12a16.8 16.8 0 0 0-5.1 0L9.03 3.7a18.2 18.2 0 0 0-4.5 1.4C1.68 9.3.91 13.4 1.3 17.45a18.2 18.2 0 0 0 5.52 2.8l1.2-1.96a11.8 11.8 0 0 1-1.9-.92l.47-.37a13 13 0 0 0 11.82 0l.47.37c-.61.36-1.25.67-1.9.92l1.2 1.96a18.2 18.2 0 0 0 5.52-2.8c.47-4.7-.8-8.75-3.97-12.35ZM8.55 14.9c-1.1 0-2-.99-2-2.2s.88-2.2 2-2.2 2.02.99 2 2.2c0 1.21-.88 2.2-2 2.2Zm6.9 0c-1.1 0-2-.99-2-2.2s.88-2.2 2-2.2 2.02.99 2 2.2c0 1.21-.88 2.2-2 2.2Z"/></svg>
-    </a>
-
-    <div class="pf-divider"></div>
-    <div class="pf-quote-area"><div class="pf-quote"><span id="pfTypedQuote"></span><span class="pf-cursor" aria-hidden="true">|</span></div></div>
-    <div class="pf-views" id="pfViews">views</div>
-    <div class="pf-footer">© Arb</div>
-  </section>
-</div>
-<h1 class="pagehead">games</h1>
+    <h1 class="pagehead">games</h1>
 
 <div class="pf-card pf-ports" id="pfPorts" aria-label="my web ports">
   <div class="pf-ports-label">my web ports</div>
@@ -3295,6 +3222,16 @@ var MINE_SEED=[
  icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWeIzC2Bk1ySFe69zWY1T6izWdLDgdsIew79dLV2NKVw&s",
  kind:"game",tags:"movies, streaming, video, film",author:"isovarst",
  note:"a new streaming platform for free"},
+{id:"m-livetv2",name:"Live TV 2",builtIn:true,
+ link:"https://raw.githubusercontent.com/isovarst/site/refs/heads/main/Live%20Tv2",
+ icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAY4pXpdH4KhhROoFeCTGgQwiPWocTqmLOtvEQG_h6fQ&s=10",
+ kind:"game",tags:"live tv, streaming, channels, entertainment, video",author:"isovarst",
+ note:"live TV channels and streaming"},
+{id:"m-nba2k12",name:"NBA 2K12",builtIn:true,
+ link:"https://raw.githubusercontent.com/isovarst/site/refs/heads/main/NBA2K12.html",
+ icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUBG0yJ8lgDcJ1W3zmv3PApVtBKTS5Z2ODg2TquUU9pUfJ8cmzcGZOmCCg&s=10",
+ kind:"game",tags:"sports, basketball, nba, 2k, game",author:"isovarst",
+ note:"classic NBA basketball"},
 ];
 
 var TPL_GAMES=[["1-on-1-soccer.html","1 on 1 soccer","baseball-garden2/bmr8.png"],["1-on-1-tennis.html","1 on 1 tennis","baseball-garden2/a0wu.png"],["1.12.html","1.12","light-bulb-socks/j61r.png"],["1.12_WASM.html","1.12_WASM","recycle-snow/x61r.png"],["1.5.html","1.5","camping-sunset/U0R1.png"],["1.8.html","1.8","moon-skies-stars/sDc9.png"],["1.8_WASM.html","1.8_WASM","tomato-for-rain/x62r.png"],["10-minutes-till-dawn.html","10 minutes till dawn","bananagenius/RusJ.png"],["12-mini-battles.html","12 mini battles","pepper-green4/KHnO.png"],["1v1.lol.html","1v1.LOL","backpack-blue-sky/HK7g.png"],["2048-cupcakes.html","2048 cupcakes","crown-snakes/KzM3.png"],["2048.html","2048","crown-snakes/0yoz.png"],["3D-flight-simulator.html","3D flight simulator","sea-creature-sponge2/KpuY.png"],["3d-free-kick.html","3d free kick","sunny-apples/jRd1.png"],["8-ball-classic.html","8 ball classic","sunny-apples/5S81.png"],["9007199254740992.html","9007199254740992","crown-snakes/NYkE.png"],["agar-io-lite.html","agar io lite","crown-snakes/zOb8.png"],["age-of-war-2.html","age of war 2","light-bulb-socks2/kfPv.png"],["age-of-war.html","age of war","camping-sunset/cxdU.png"],["ages-of-conflict.html","ages of conflict","tomato-for-potato/Q4Xb.png"],["Alpha_1.2.6.html","Alpha 1.2.6","baseball-garden2/nqxN.png"],["among-us.html","among us","baseball-garden2/a5Zs.png"],["angry-birds-showdown.html","angry birds showdown","rock-stone-glass/yZnR.png"],["angry-birds-space.html","angry birds space","mountain-skateboard/ndEN.png"],["angry-birds.html","angry birds","saturn-solar-nice/22kc.png"],["awesome-tanks-2.html","awesome tanks 2","birds-ok9/PsD1.png"],["awesome-tanks.html","awesome tanks","sunny-apples/YKNZ.png"],["backrooms.html","Backrooms","lemon-building/5ngi.png"],["bacon-may-die.html","bacon may die","earth-spaceship/4BcA.png"],["bad-ice-cream-2.html","bad ice cream 2","alien-planets/rjGr.png"],["bad-ice-cream-3.html","bad ice cream 3","earth-spaceship/0W4T.png"],["bad-ice-cream.html","bad ice cream","sunny-apples/JFba.png"],["bad-parenting.html","bad parenting","lemonstudywork2/OAuu.png"],["bad-piggies.html","bad piggies","pepperpurple/Zsca.png"],["bad-time-simulator.html","bad time simulator","alien-planets/iXW4.png"],["baldis-basics.html","baldis basics","sea-creature-sponge2/KyD8.png"],["bank-robbery-2.html","bank robbery 2","cookies-donuts-ok2/eWHJ.png"],["bank-robbery-3.html","bank robbery 3","cookies-donuts-ok/IAJH.png"],["baseball-bros.html","baseball bros","moon-skies-stars/I591.png"],["basket-bros.html","basket bros","baseball-garden2/MMm7.png"],["basket-random.html","basket random","alien-planets/fCun.png"],["basketball-legends.html","basketball legends","baseball-garden/vfdD.png"],["basketball-stars.html","basketball stars","birds-ok9/dgFU.png"],["Beta_1.3.html","Beta 1.3","alien-planets/HqaM.png"],["big-ice-tower-tiny-square.html","big ice tower tiny square","alien-planets/J09H.png"],["big-neon-tower-tiny-square.html","big neon tower tiny square","earth-spaceship/ct1u.png"],["big-tower-tiny-square-2.html","big tower tiny square 2","earth-spaceship/mIoU.png"],["big-tower-tiny-square.html","big tower tiny square","alien-planets/fhp8.png"],["bit-planes.htm","bit planes","crown-snakes/FP95.png"],["bitlife.html","BitLife","rock-stone-glass2/xu7W.png"],["blocky-snakes.html","blocky snakes","tomato-for-rain/VY62.png"],["bloons-TD-2.html","bloons TD 2","baseball-garden2/e5QZ.png"],["bloons-TD-3.html","bloons TD 3","baseball-garden/cupJ.png"],["bloons-TD-4.html","bloons TD 4","camping-sunset/ID5n.png"],["bloons-TD-5.html","bloons TD 5","mountain-skateboard/NUJA.png"],["bloons-TD.html","bloons TD","baseball-garden2/TKBp.png"],["bloxorz.html","Bloxorz","pepperpurple/iNwU.png"],["blumgi-racers.html","blumgi racers","alien-planets/GLz8.png"],["blumgi-rocket.html","blumgi rocket","alien-planets/BahU.png"],["bob-the-robber-2.html","bob the robber 2","birds-ok9/X7ZU.png"],["bob-the-robber-5.html","bob the robber 5","birds-ok9/75WY.png"],["bob-the-robber.html","bob the robber","moon-skies-stars/hHmv.png"],["bouncy-motors.html","bouncy motors","bananagenius/4XZG.png"],["bow-masters.html","bow masters","telephone-water/hx6D.png"],["boxel-rebound.html","boxel rebound","crown-snakes/11ur.png"],["boxing-random.htm","boxing random","crown-snakes/bFj4.png"],["breaking-the-bank.html","breaking the bank","camping-sunset/BXvJ.png"],["bubble-shooter.html","bubble shooter","earth-spaceship/LOYS.png"],["burrito-bison-launcha-libre.html","burrito bison launcha libre","backpack-blue-sky/ceI5.png"],["candy-crush.html","candy crush","alien-planets/9tgY.png"],["capybara-clicker.html","capybara clicker","birds-nice3/3XU2.png"],["car-drawing.html","car drawing","keyboard-mouse-screen/Z9o1.png"],["car-king-arena.html","car king arena","moon-skies-galaxy/Iy5n.png"],["chaos-faction-2.html","chaos faction 2","grass-and-football/RpcR.png"],["chess.html","Chess","earth-spaceship/1uFp.png"],["choppy-orc.html","choppy orc","alien-planets/jZap.png"],["circloO-2.html","circloO 2","alien-planets/JHtQ.png"],["circloO.html","circloO","alien-planets/koMa.png"],["clash-of-vikings.html","clash of vikings","alien-planets/ougE.png"],["cleanup-io.html","cleanup io","moon-skies-stars/dMH2.png"],["cluster-rush.html","cluster rush","tomato-for-potato/onEJ.png"],["cookie-clicker.htm","cookie clicker","earth-spaceship/HhCS.png"],["coreball.html","coreball","crown-snakes/6tww.png"],["crazy-cars.html","crazy cars","birds-nice3/PxTR.png"],["crazy-cattle-3D.html","crazy cattle 3D","runninghiking2/k1Hf.png"],["crazy-crash-landing.html","crazy crash landing","bananagenius/GREP.png"],["crazy-motorcycle.html","crazy motorcycle","moon-skies-galaxy/LAeE.png"],["crossy-road.htm","crossy road","alien-planets/B2bG.png"],["cut-the-rope-2.html","cut the rope 2","telephone-water/MKxb.png"],["cut-the-rope-holiday-gift.html","cut the rope holiday gift","birds-ok9/ngvJ.png"],["cut-the-rope-time-travel.html","cut the rope time travel","umbrella-rain-snow/L6tk.png"],["cut-the-rope.html","cut the rope","build-create-energy/2jqW.png"],["dadish-2.html","dadish 2","earth-spaceship/Tj36.png"],["dadish-3.html","dadish 3","earth-spaceship/8d9a.png"],["dadish.html","Dadish","earth-spaceship/IzTk.png"],["deadly-descent.html","deadly descent","build-create-energy/1Kbp.png"],["death-chase.html","death chase","bananagenius/v7iI.png"],["death-run-3D.html","death run 3D","baseball-garden/F4m4.png"],["demolition-derby-crash-racing.html","demolition derby crash racing","rainwind-snow/QuoI.png"],["doodle-jump.html","doodle jump","crown-snakes/bIqu.png"],["draw-climber.html","draw climber","crown-snakes/X1y7.png"],["dreadhead-parkour.htm","dreadhead parkour","earth-spaceship/9il5.png"],["drift-boss.htm","drift boss","alien-planets/oHNu.png"],["drift-hunters-pro.html","drift hunters pro","runninghiking2/0fnt.png"],["drive-mad.htm","drive mad","alien-planets/6lcK.png"],["duck-life-2.html","duck life 2","pepperpurple/zHf2.png"],["duck-life-3.html","duck life 3","kingsolarsystem/tH8F.png"],["duck-life-4.html","duck life 4","moon-skies-galaxy/F1WB.png"],["duck-life-5.html","duck life 5","saturn-solar-nice/WAqd.png"],["duck-life.html","duck life","baseball-garden/DJaX.png"],["ducklings-io.html","ducklings io","pepper-green4/PivU.png"],["eagle-ride.html","eagle ride","saturn-solar-nice/5Gwx.png"],["earn-to-die-2.html","earn to die 2","tomato-for-potato/e6rZ.png"],["earn-to-die.html","earn to die","birds-ok9/S6bV.png"],["eggy-car.html","eggy car","earth-spaceship/ppgO.png"],["elastic-face.htm","elastic face","crown-snakes/cGyK.png"],["escape-road-2.html","escape road 2","umbrella-rain-snow/YHgb.png"],["escape-road-3.html","escape road 3","cookies-donuts-ok/Tpuj.png"],["escape-road.html","escape road","superoceanwater/M4lp.png"],["escaping-the-prison.html","escaping the prison","keyboard-mouse-screen/5iHm.png"],["eugenes-life.html","eugenes life","superoceanlava/uPUo.png"],["evil-glitch.html","evil glitch","crown-snakes/O2fu.png"],["fancy-pants-adventure-2.html","fancy pants adventure 2","moon-skies-stars/Rixm.png"],["fancy-pants-adventure.html","fancy pants adventure","sunny-apples/m2Tw.png"],["fireblob.html","fireblob","crown-snakes/OkUr.png"],["fireboy-and-watergirl-2.html","fireboy and watergirl 2","pepperpurple/c1Q4.png"],["fireboy-and-watergirl-3.html","fireboy and watergirl 3","pepperpurple/epzN.png"],["fireboy-and-watergirl-4.html","fireboy and watergirl 4","pepperpurple/L73i.png"],["fireboy-and-watergirl.html","fireboy and watergirl","sunny-apples/ftkz.png"],["flappy-bird.html","flappy bird","crown-snakes/RnbM.png"],["fleeing-the-complex.html","fleeing the complex","sea-creature-sponge/AJLo.png"],["flood-runner-2.html","flood runner 2","sunny-apples/a3rN.png"],["flood-runner-3.html","flood runner 3","camping-sunset/dy45.png"],["flood-runner-4.html","flood runner 4","birds-nice3/EUnG.png"],["fnaf-2.html","fnaf 2","build-create-energy/LNT8.png"],["fnaf-3.html","fnaf 3","rock-stone-glass/Oi5c.png"],["fnaf-4.html","fnaf 4","phone-mice-tv/uNjI.png"],["fnaf-sister-location.html","fnaf sister location","runninghiking/15LV.png"],["fnaf.html","FNAF","mountain-skateboard/mJtw.png"],["football-bros.html","football bros","saturn-solar-nice/4zrA.png"],["football-legends.html","football legends","alien-planets/Gf9p.png"],["free-rider-3.html","free rider 3","baseball-garden2/rlC7.png"],["friday-night-funkin.html","friday night funkin","smart-tomato-tree/Mb9m.png"],["fruit-ninja.html","fruit ninja","baseball-garden/385R.png"],["funny-battle-2.html","funny battle 2","tomato-for-rain/xwrc.png"],["funny-battle.html","funny battle","pepper-green4/Xfwc.png"],["funny-mad-racing.html","funny mad racing","nights-many-dark/wNrY.png"],["funny-shooter-2.html","funny shooter 2","sea-creature-sponge2/cORR.png"],["geometry-dash-lite.html","geometry dash lite","trumpet-and-lights/SqjF.png"],["geometry-dash.html","geometry dash","pepper-green4/Mlqz.png"],["geometry-vibes.html","geometry vibes","rock-stone-glass/JZZE.png"],["get-on-top.html","get on top","crown-snakes/JhsO.png"],["getaway-shootout.html","getaway shootout","sunny-apples/jQ44.png"],["gladi-hoppers.html","gladi hoppers","cookies-donuts-ok2/9fhl.png"],["google-baseball.html","google baseball","alien-planets/v9dP.png"],["google-dino.html","google dino","crown-snakes/j3Ui.png"],["granny-2.html","granny 2","lemonstudywork2/c5Ey.png"],["granny.html","Granny","nights-many-dark/ufj7.png"],["guess-their-answer.html","guess their answer","saturn-solar-nice/tu9y.png"],["hanger-2.html","hanger 2","crown-snakes/l1u1.png"],["happy-wheels.html","happy wheels","birds-ok9/PGIb.png"],["helix-jump.html","helix jump","camping-sunset/oYHT.png"],["highway-traffic.html","highway traffic","backpack-blue-sky/XV5S.png"],["hill-climb-racing-lite.html","hill climb racing lite","sunny-apples/5xhR.png"],["hole-io.html","hole io","light-bulb-socks/Iz5d.png"],["house-of-hazards.html","house of hazards","potato-spaceship/d9VH.png"],["hover-racer-drive.html","hover racer drive","grass-and-football/IM7E.png"],["ice-dodo.html","ice dodo","birds-nice3/6PXU.png"],["idle-breakout.html","idle breakout","crown-snakes/pltq.png"],["idle-dice.html","idle dice","pepperpurple/fC8o.png"],["Indev.html","Indev","crown-snakes/EiWP.png"],["infiltrating-the-airship.html","infiltrating the airship","cookies-donuts-ok/vgqZ.png"],["iron-snout.html","iron snout","earth-spaceship/1u3m.png"],["jacksmith.html","jacksmith","tomato-for-rain/8hvC.png"],["jetpack-joyride.html","jetpack joyride","phone-mice-tv/iFPU.png"],["johnny-trigger.html","johnny trigger","crown-snakes/CdFg.png"],["jumping-shell.html","jumping shell","alien-planets/lzP5.png"],["karate-bros.html","karate bros","sunny-apples/o6w9.png"],["kart-bros.html","kart bros","umbrella-rain-snow/5CZn.png"],["kittytoy.html","kittytoy","pepperpurple/SY3Q.png"],["learn-to-fly-2.html","learn to fly 2","saturn-solar-nice/lTQ4.png"],["learn-to-fly-3.html","learn to fly 3","rainwind-snow/WkMf.png"],["learn-to-fly-idle.html","learn to fly idle","camping-sunset/EgPo.png"],["learn-to-fly.html","learn to fly","baseball-garden2/buMS.png"],["level-devil.html","level devil","alien-planets/omPC.png"],["little-alchemy-2.html","little alchemy 2","telephone-water/TwvM.png"],["madalin-stunt-cars-2.html","madalin stunt cars 2","runninghiking/htsa.png"],["madness-project-nexus.html","madness project nexus","rock-stone-glass2/3AkQ.png"],["melon-playground.html","melon playground","mountain-skateboard/9noD.png"],["merge-round-racers.html","merge round racers","alien-planets/8M1U.png"],["minesweeper.html","Minesweeper","crown-snakes/OLUa.png"],["monkey-mart.htm","monkey mart","birds-ok9/uCGK.png"],["monster-tracks.html","monster tracks","alien-planets/ecl2.png"],["motherload.html","motherload","birds-ok9/5Phy.png"],["moto-x3m-2.html","moto x3m 2","earth-spaceship/xPGM.png"],["moto-x3m-3.html","moto x3m 3","baseball-garden2/p2WB.png"],["moto-x3m-pool-party.html","moto x3m pool party","earth-spaceship/XjCw.png"],["moto-x3m-spooky-land.html","moto x3m spooky land","earth-spaceship/dxVg.png"],["moto-x3m-winter.html","moto x3m winter","baseball-garden/rFqJ.png"],["moto-x3m.htm","moto x3m","baseball-garden/LXoU.png"],["murder.html","murder","moon-skies-galaxy/TbOj.png"],["noob-miner.html","noob miner","alien-planets/FphU.png"],["openTTD.html","openTTD","recycle-snow/ljJP.png"],["opposite-day.html","opposite day","crown-snakes/XPfz.png"],["ovo-2.html","ovo 2","crown-snakes/d3Z6.png"],["ovo-3-dimensions.html","ovo 3 dimensions","superoceanwater/R6TH.png"],["ovo.html","OvO","alien-planets/G65R.png"],["pac-man.html","pac man","crown-snakes/bjrZ.png"],["papas-bakeria.html","papas bakeria","lemon-building/IEXA.png"],["papas-burgeria.html","papas burgeria","camping-sunset/u5Re.png"],["papas-cheeseria.html","papas cheeseria","light-bulb-socks/CFgC.png"],["papas-cupcakeria.html","papas cupcakeria","moon-skies-stars/ec2v.png"],["papas-donuteria.html","papas donuteria","light-bulb-socks2/Gsqp.png"],["papas-freezeria.html","papas freezeria","kingsolarsystem/tFdO.png"],["papas-hot-doggeria.html","papas hot doggeria","moon-skies-galaxy/3h1f.png"],["papas-pancakeria.html","papas pancakeria","kingsolarsystem/K7SA.png"],["papas-pastaria.html","papas pastaria","mountain-skateboard/uNWq.png"],["papas-pizzeria.html","papas pizzeria","pepper-green4/4IG7.png"],["papas-scooperia.html","papas scooperia","umbrella-rain-wind/uZ8o.png"],["papas-sushiria.html","papas sushiria","rock-stone-glass2/w0kT.png"],["papas-taco-mia.html","papas taco mia","birds-nice3/2wz6.png"],["papas-wingeria.html","papas wingeria","potato-spaceship/owPG.png"],["paper-io-2.htm","paper io 2","crown-snakes/Bfro.png"],["parking-fury-2.html","parking fury 2","baseball-garden2/GZQZ.png"],["parking-fury-3.html","parking fury 3","baseball-garden/fTzE.png"],["parking-fury.html","parking fury","earth-spaceship/M1hH.png"],["picos-school.html","picos school","sunny-apples/HWnQ.png"],["ping-pong-chaos.html","ping pong chaos","camping-sunset/DS4E.png"],["pixel-speedrun.html","pixel speedrun","crown-snakes/SHn3.png"],["plants-vs-zombies.html","plants vs zombies","phone-mice-tv/NbA9.png"],["plonky.html","Plonky","earth-spaceship/b61k.png"],["polytrack.html","Polytrack","pepper-green4/DE9F.png"],["poor-bunny.html","poor bunny","earth-spaceship/xaID.png"],["pou.html","Pou","camping-sunset/X8R2.png"],["ragdoll-archers.htm","ragdoll archers","pepper-green4/kWNk.png"],["ragdoll-hit.html","ragdoll hit","keyboard-mouse-screen/EWWn.png"],["ragdoll-soccer.html","ragdoll soccer","light-bulb-socks2/gWkN.png"],["red-ball-4-vol-1.html","red ball 4 vol 1","moon-skies-stars/GRUz.png"],["red-ball-4-vol-2.html","red ball 4 vol 2","tomato-for-rain/hBn6.png"],["red-ball-4-vol-3.html","red ball 4 vol 3","saturn-solar-nice/bch3.png"],["retro-bowl-college.html","retro bowl college","baseball-garden/aInO.png"],["retro-bowl.html","retro bowl","baseball-garden2/Yy0M.png"],["retro-highway.html","retro highway","alien-planets/qFsj.png"],["retro-ping-pong.html","retro ping pong","crown-snakes/D164.png"],["riddle-school-2.html","riddle school 2","baseball-garden/yJdQ.png"],["riddle-school-3.html","riddle school 3","tomato-for-potato/43bI.png"],["riddle-school-4.html","riddle school 4","kingsolarsystem/vRLt.png"],["riddle-school-5.html","riddle school 5","lemon-building/Z6Xd.png"],["riddle-school.html","riddle school","baseball-garden2/naCJ.png"],["riddle-transfer-2.html","riddle transfer 2","rainwind-snow/q1re.png"],["riddle-transfer.html","riddle transfer","rock-stone-glass2/ddCf.png"],["rocket-soccer-derby.html","rocket soccer derby","superoceanlava/A6JU.png"],["rooftop-run.html","rooftop run","rainwind-snow/3zaw.png"],["rooftop-snipers-2.html","rooftop snipers 2","birds-nice3/i5c6.png"],["rooftop-snipers.htm","rooftop snipers","kingsolarsystem/ZZNJ.png"],["run-2.html","run 2","baseball-garden2/LnUI.png"],["run-3.html","run 3","potato-spaceship/JvYe.png"],["run.html","Run","sunny-apples/kIKt.png"],["sand-game.html","sand game","crown-snakes/xe3U.png"],["sandbox-city.html","sandbox city","lemonstudywork/sUCT.png"],["short-life.html","short life","grass-and-football/9fjo.png"],["six-cats-under.html","six cats under","mountain-skateboard/c4IT.png"],["slope-2-player.html","slope 2 player","pepper-green4/8DH4.png"],["slope-3.html","slope 3","superoceanwater/Jsgx.png"],["slope.html","Slope","tomato-for-rain/MJ7v.png"],["slow-roads.html","slow roads","potato-spaceship/PucL.png"],["sm-63.html","sm 63","rock-stone-glass2/F7Y0.png"],["sm-64.html","sm 64","baseball-garden/kFMn.png"],["snail-bob-2.html","snail bob 2","kingsolarsystem/EEYC.png"],["snail-bob-3.html","snail bob 3","potato-spaceship/QJV4.png"],["snail-bob-4.html","snail bob 4","tomato-for-rain/XZWI.png"],["snail-bob-5.html","snail bob 5","phone-mice-tv/LLe5.png"],["snail-bob-6.html","snail bob 6","keyboard-mouse-screen/cHnx.png"],["snail-bob-7.html","snail bob 7","moon-skies-galaxy/n7wj.png"],["snail-bob-8.html","snail bob 8","light-bulb-socks2/6XL8.png"],["snail-bob.html","snail bob","birds-ok9/1Pu7.png"],["snow-rider.htm","snow rider","keyboard-mouse-screen/uo2o.png"],["snow-road.htm","snow road","light-bulb-socks/3G4F.png"],["snowball-io.html","snowball io","light-bulb-socks2/mvEO.png"],["soccer-bros.html","soccer bros","pepperpurple/iRLB.png"],["soccer-random.htm","soccer random","crown-snakes/1hPx.png"],["space-is-key-2.html","space is key 2","pepperpurple/sJpn.png"],["space-is-key.html","space is key","baseball-garden/1IGu.png"],["space-waves.html","space waves","kingsolarsystem/vgty.png"],["spacebar-clicker.html","spacebar clicker","crown-snakes/EXCK.png"],["speed-stars.html","speed stars","phone-mice-tv/0UdT.png"],["sprunki.html","Sprunki","potato-spaceship/MGdi.png"],["stack.html","Stack","crown-snakes/ro1p.png"],["stacktris.html","Stacktris","crown-snakes/CpvQ.png"],["state-io.html","state io","alien-planets/j69j.png"],["stealing-the-diamond.html","stealing the diamond","lemon-building/z91V.png"],["stick-archers-battle.html","stick archers battle","alien-planets/PBM3.png"],["stick-fighter.html","stick fighter","earth-spaceship/ZLkf.png"],["stick-merge.html","stick merge","baseball-garden/ufku.png"],["stickman-hook.html","stickman hook","alien-planets/sqGn.png"],["subway-surfers-beijing.html","subway surfers beijing","superoceanwater/YehW.png"],["subway-surfers-havana.html","subway surfers havana","umbrella-rain-wind/T3Sz.png"],["subway-surfers-san-francisco.html","subway surfers san francisco","umbrella-rain-wind/0Dh4.png"],["super-bike-the-champion.html","super bike the champion","sea-creature-sponge/IF7X.png"],["super-liquid-soccer.html","super liquid soccer","saturn-solar-nice/TmeW.png"],["super-star-car.html","super star car","trumpet-and-lights/T6Jy.png"],["superhot.html","Superhot","build-create-energy/jsBq.png"],["table-tennis-world-tour.html","table tennis world tour","alien-planets/Rm8s.png"],["tag.html","Tag","alien-planets/iJZV.png"],["tanuki-sunset.html","tanuki sunset","superoceanlava/g9Ni.png"],["tap-road.html","tap road","cookies-donuts-ok2/LTkJ.png"],["temple-of-boom.html","temple of boom","alien-planets/kYQO.png"],["temple-run-2.htm","temple run 2","kingsolarsystem/RUSQ.png"],["territorial-io.html","territorial io","crown-snakes/mCQ1.png"],["tetrominoes.html","tetrominoes","crown-snakes/6oY4.png"],["the-impossible-quiz-2.html","the impossible quiz 2","keyboard-mouse-screen/3VlV.png"],["the-impossible-quiz.html","the impossible quiz","potato-spaceship/kpcJ.png"],["there-is-no-g.html","there is no g","earth-spaceship/hEbO.png"],["they-are-coming.html","they are coming","telephone-water/zyAj.png"],["this-is-the-only-level-too.html","this is the only level too","sunny-apples/x8RZ.png"],["this-is-the-only-level.html","this is the only level","baseball-garden/nLnP.png"],["time-shooter-2.html","time shooter 2","birds-nice3/8r2o.png"],["time-shooter-3.htm","time shooter 3","camping-sunset/tOKn.png"],["tiny-fishing.html","tiny fishing","crown-snakes/vE0B.png"],["tomb-of-the-mask.htm","tomb of the mask","lemon-building/DAVX.png"],["trap-the-cat.html","trap the cat","crown-snakes/KBu9.png"],["trivia-crack.html","trivia crack","alien-planets/meF4.png"],["tube-jumpers.html","tube jumpers","pepper-green4/RX1C.png"],["tunnel-rush.html","tunnel rush","tomato-for-potato/xeby.png"],["unicycle-hero.html","unicycle hero","alien-planets/oJRu.png"],["vex-4.html","vex 4","saturn-solar-nice/3yQR.png"],["vex-5.html","vex 5","tomato-for-rain/QRAJ.png"],["vex-6.htm","vex 6","pepper-green4/TE1w.png"],["vex-7.htm","vex 7","tomato-for-rain/T6bg.png"],["vex-8.htm","vex 8","tomato-for-potato/eLAP.png"],["vex-x3m-2.html","vex x3m 2","birds-nice3/RpKl.png"],["vex-x3m.html","vex x3m","pepper-green4/9BvI.png"],["volley-random.html","volley random","crown-snakes/5m19.png"],["war-the-knights.html","war the knights","umbrella-rain-snow/cP37.png"],["we-become-what-we-behold.html","we become what we behold","baseball-garden2/Ic2c.png"],["wheelie-bike.html","wheelie bike","crown-snakes/V9qq.png"],["wheely-2.html","wheely 2","moon-skies-galaxy/vfDJ.png"],["wheely-3.html","wheely 3","keyboard-mouse-screen/6dz3.png"],["wheely-4.html","wheely 4","grass-and-football/KkRj.png"],["wheely-5.html","wheely 5","grass-and-football/CqtC.png"],["wheely-6.html","wheely 6","light-bulb-socks2/yLoK.png"],["wheely-7.html","wheely 7","rock-stone-glass/5WXf.png"],["wheely-8.html","wheely 8","tomato-for-potato/aVul.png"],["wheely.html","Wheely","birds-nice3/2kXu.png"],["wordle-unlimited.html","wordle unlimited","crown-snakes/sKjJ.png"],["worlds-hardest-game-2.html","worlds hardest game 2","pepperpurple/Xuab.png"],["worlds-hardest-game-3.html","worlds hardest game 3","sunny-apples/WCuf.png"],["worlds-hardest-game.html","worlds hardest game","baseball-garden2/m5vB.png"],["wrestle-bros.html","wrestle bros","pepperpurple/1S8S.png"],["yohoho-io.html","yohoho io","baseball-garden/syJm.png"],["zombie-rush.html","zombie rush","alien-planets/v9Iw.png"],["zrist.html","zrist","crown-snakes/PD0o.png"]];
@@ -3641,9 +3578,14 @@ installZoneHooks=function(){
     if(el)el.addEventListener("change",onFilterChange);
   });
   var s=$("searchBar");
-  if(s)s.addEventListener("input",function(){
-    if(s.value.trim())foldFeatured();
-  });
+  var syncSearchUI=function(){
+    var q=s?s.value.trim():"";
+    var ports=$("pfPorts");
+    if(ports)ports.classList.toggle("pf-hidden",!!q);
+    if(q)foldFeatured();
+  };
+  if(s)s.addEventListener("input",syncSearchUI);
+  syncSearchUI();
 
   var sb=$("settings");
   if(sb)sb.addEventListener("click",function(){
@@ -6199,82 +6141,7 @@ setInterval(function(){
 
   playVideo();
 
-  /* ------------------------------------------------------------------ */
-  /* Profile typewriters + view counter                                  */
-  /* ------------------------------------------------------------------ */
-  var typedName = $('pfTypedName');
-  var typedQuote = $('pfTypedQuote');
-  var viewsEl = $('pfViews');
-  var nameText = 'Arb';
-  var quotes = [
-    'f1 racers r tuff',
-    'goated ig',
-    'wasm rip',
-    'audio.mp3',
-    '"Hello, World!"',
-    'top paster',
-    '"larp larp larp sahur"',
-    '"works fine for me"',
-    'git clone',
-    '"ill fix it later"'
-  ];
-  var nameTimer = null;
-  var quoteTimer = null;
-  var quoteIndex = 0;
-  var quoteChar = 0;
-  var quoteDeleting = false;
-
-  function typeNameStep(){
-    if(!typedName) return;
-    var n = typedName.textContent.length;
-    if(n < nameText.length){
-      typedName.textContent += nameText.charAt(n);
-      nameTimer = window.setTimeout(typeNameStep, 90);
-    } else {
-      nameTimer = null;
-    }
-  }
-
-  function typeQuoteStep(){
-    if(!typedQuote) return;
-    var msg = quotes[quoteIndex];
-    if(!quoteDeleting && quoteChar < msg.length){
-      quoteChar++;
-    } else if(quoteDeleting && quoteChar > 0){
-      quoteChar--;
-    } else if(quoteChar === msg.length){
-      quoteDeleting = true;
-      quoteTimer = window.setTimeout(typeQuoteStep, 2000);
-      return;
-    } else {
-      quoteDeleting = false;
-      quoteIndex = (quoteIndex + 1) % quotes.length;
-    }
-    typedQuote.textContent = msg.slice(0, quoteChar);
-    quoteTimer = window.setTimeout(typeQuoteStep, quoteDeleting ? 75 : 150);
-  }
-
-  function startTypers(){
-    if(active()) return;
-    if(typedName && !nameTimer && typedName.textContent.length < nameText.length) typeNameStep();
-    if(typedQuote && !quoteTimer) typeQuoteStep();
-  }
-
-  function stopTypers(){
-    if(nameTimer){ clearTimeout(nameTimer); nameTimer = null; }
-    if(quoteTimer){ clearTimeout(quoteTimer); quoteTimer = null; }
-  }
-
-  startTypers();
-
-  try{
-    var saved = Number(localStorage.getItem('arb-profile-views') || 0);
-    var count = Math.max(saved, 1273) + 1;
-    localStorage.setItem('arb-profile-views', String(count));
-    if(viewsEl) viewsEl.textContent = count.toLocaleString() + (count === 1 ? ' view' : ' views');
-  }catch(e){
-    if(viewsEl) viewsEl.textContent = 'views';
-  }
+  /* Profile hero removed for lighter page load. */
 
   /* ------------------------------------------------------------------ */
   /* My Web Ports — the ports I actually made (no rotation, no timers)    */
@@ -6282,6 +6149,9 @@ setInterval(function(){
   var portsGrid = $('pfPortsGrid');
   var portNames = [
     'Cork7',
+    'NBA 2K12',
+    'Live TV 2',
+    'Cinejoy',
     'Among Us (WASM)',
     'Subway Surfers',
     'Grand Theft Auto 3'
@@ -6431,6 +6301,7 @@ setInterval(function(){
   /* Four-corner cursor — pointer-events:none, so all controls still work */
   /* ------------------------------------------------------------------ */
   var cursor = $('pfCursor');
+  var cursorHint = $('pfCursorHint');
   var corners = cursor ? Array.prototype.slice.call(cursor.querySelectorAll('i')) : [];
   var cursorFrame = null;
   var cursorLast = 0;
@@ -6440,9 +6311,22 @@ setInterval(function(){
   var cursorVisible = false;
   var cursorAngle = 0;
   var cornerPos = corners.map(function(){ return { x:pointerX, y:pointerY }; });
+  var cursorPref = 'on';
+  try{ cursorPref = localStorage.getItem('arb-cursor-pref') || 'on'; }catch(e){}
+  var cursorDismissed = cursorPref === 'off';
+
+  function showCursorHint(){
+    if(!cursorHint || cursorDismissed || !finePointer || reduceMotion || active()) return;
+    cursorHint.classList.add('show');
+  }
 
   function enableCursor(){
-    if(finePointer && !reduceMotion && !active()) root.classList.add('pf-cursor-on');
+    if(finePointer && !reduceMotion && !active() && !cursorDismissed){
+      root.classList.add('pf-cursor-on');
+      showCursorHint();
+    } else {
+      root.classList.remove('pf-cursor-on');
+    }
   }
 
   function stopCursor(){
@@ -6451,6 +6335,15 @@ setInterval(function(){
     if(cursor) cursor.classList.remove('visible');
     cursorVisible = false;
     root.classList.remove('pf-cursor-on');
+  }
+
+  if(cursorHint){
+    cursorHint.addEventListener('click', function(){
+      cursorDismissed = true;
+      try{ localStorage.setItem('arb-cursor-pref', 'off'); }catch(e){}
+      cursorHint.classList.remove('show');
+      stopCursor();
+    });
   }
 
   function cursorStep(time){
@@ -6494,14 +6387,15 @@ setInterval(function(){
   if(cursor && finePointer && !reduceMotion){
     enableCursor();
     document.addEventListener('pointermove', function(e){
-      if(active()) return;
+      if(active() || cursorDismissed) return;
       pointerX = e.clientX; pointerY = e.clientY;
       var el = document.elementFromPoint(pointerX, pointerY);
       cursorTarget = el && el.closest
-        ? el.closest('button,a,select,input,summary,textarea,.zone-item,.pf-avatar,.pf-port')
+        ? el.closest('button,a,select,input,summary,textarea,.zone-item,.pf-avatar,.pf-port,.pf-cursor-hint')
         : null;
       cursorVisible = true;
       cursor.classList.add('visible');
+      showCursorHint();
       if(!cursorFrame) cursorFrame = requestAnimationFrame(cursorStep);
     }, { passive:true });
     document.addEventListener('pointerleave', function(){
@@ -6513,15 +6407,7 @@ setInterval(function(){
     });
   }
 
-  /* Subtle cursor glow on glass cards */
-  document.addEventListener('pointermove', function(e){
-    if(active()) return;
-    var card = e.target && e.target.closest ? e.target.closest('.pf-card') : null;
-    if(!card) return;
-    var r = card.getBoundingClientRect();
-    card.style.setProperty('--pf-mx', ((e.clientX - r.left) / r.width * 100) + '%');
-    card.style.setProperty('--pf-my', ((e.clientY - r.top) / r.height * 100) + '%');
-  }, { passive:true });
+  /* Cursor glow removed for low-end performance. */
 
   /* ------------------------------------------------------------------ */
   /* Lock the pointer to sliders while left-click is held                */
@@ -6566,7 +6452,6 @@ setInterval(function(){
       video.removeAttribute('src');
       video.load();
     }
-    stopTypers();
     stopPortsInit();
     stopTilt();
     stopCursor();
@@ -6574,7 +6459,6 @@ setInterval(function(){
 
   function resume(){
     playVideo();
-    startTypers();
     if(!portsReady) initPortsWhenReady(0);
     enableCursor();
   }
