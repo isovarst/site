@@ -882,14 +882,40 @@ body.ingame:not(.hintshow) #hint{display:none!important}#ctlTag{position:absolut
   <div class="ovb"><button class="btn pri" id="btnAgain">PLAY AGAIN</button><button class="btn" id="btnLobby">LOBBY</button></div>
 </div></div>
 
-<script type="module">
+<script>
+(async function(){
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const bootBar=$('#bootBar'), bootTip=$('#bootTip');
+window.addEventListener('error', (e)=>{ try{ if(bootTip && ($('#boot') && getComputedStyle($('#boot')).display!=='none')){ bootTip.textContent = 'Error: ' + (e && e.message ? e.message : 'Script error'); console.error(e.error||e.message); } }catch(_){} });
+window.addEventListener('unhandledrejection', (e)=>{ try{ const msg = e && e.reason && (e.reason.message||e.reason) ? (e.reason.message||e.reason) : 'Load failed'; if(bootTip && ($('#boot') && getComputedStyle($('#boot')).display!=='none')){ bootTip.textContent = 'Error: ' + msg; } console.error(e.reason||e); }catch(_){} });
 const TIPS=['Release at the top of your jump. A green window means a perfect shot.','Hold sprint and press shoot near the rim to dunk.','Pump fakes get jumpy defenders in the air.','Zone defenses leave the corners open. Swing the ball.','Sprinting drains stamina. Tired players shoot worse.','Three makes in a row and you heat up.','Driving into contact can earn you free throws.','Call for the ball with pass when an AI teammate has it.'];
 bootTip.textContent=TIPS[(Math.random()*TIPS.length)|0]; bootBar.style.width='20%';
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=src; s.async=true; s.crossOrigin='anonymous';
+    s.onload=()=>resolve(src);
+    s.onerror=()=>{ s.remove(); reject(new Error('load '+src)); };
+    document.head.appendChild(s);
+  });
+}
+async function loadThree(){
+  if(window.THREE) return window.THREE;
+  const urls=[
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+    'https://unpkg.com/three@0.160.0/build/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'
+  ];
+  let lastErr=null;
+  for(const url of urls){
+    try{ await loadScript(url); if(window.THREE) return window.THREE; }
+    catch(err){ lastErr=err; console.warn('three load failed', url, err); }
+  }
+  throw lastErr || new Error('THREE unavailable');
+}
 let THREE;
-try{ THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
-catch(e){ bootTip.textContent='Could not load the 3D engine. Connect to the internet and reload.'; throw e; }
+try{ THREE = await loadThree(); }
+catch(e){ console.error(e); bootTip.textContent='Could not load 3D engine (CDN blocked).'; throw e; }
 bootBar.style.width='55%';
 
 /* ================= utils ================= */
@@ -4293,7 +4319,7 @@ const ACTS=['','shoot','layup','dunk','pass','steal','jump','cross','spin','step
 const DSTY=['two','windmill','tomahawk','one'];
 const PH=['pre','live','dead','over','ft','check','inbound'];
 const BALLS=ITEMS.filter(i=>i.cat==='ball').map(i=>i.id);
-function loadPeerJS(){ return window.Peer?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload=res; s.onerror=()=>rej(new Error('load')); document.head.appendChild(s); }); }
+function loadPeerJS(){ return window.Peer?Promise.resolve():new Promise((res,rej)=>{ const urls=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js']; let i=0; (function next(){ if(window.Peer) return res(); if(i>=urls.length) return rej(new Error('load')); const s=document.createElement('script'); s.src=urls[i++]; s.crossOrigin='anonymous'; s.onload=()=>res(); s.onerror=()=>{s.remove(); next();}; document.head.appendChild(s); })(); }); }
 const PID=c=>'hoopline2-p-'+c.toLowerCase(), QID=(n,i)=>'hoopline2-q'+n+'-'+i;
 function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=A[(Math.random()*A.length)|0]; return s; }
 const safeSend=(c,o)=>{ try{ if(c&&c.open) c.send(o); }catch(e){} };
@@ -5131,6 +5157,7 @@ renderer.compile(scene,camera);
 requestAnimationFrame(loop);
 setTimeout(()=>{ $('#boot').classList.remove('show'); $('#boot').style.display='none'; $('#top').classList.remove('hide'); showTab('play'); },350);
 window.addEventListener('beforeunload',()=>{ try{ partyLeave(true); }catch(e){} });
+})();
 </script>
 </body>
 </html>
