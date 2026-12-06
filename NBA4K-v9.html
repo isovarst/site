@@ -886,8 +886,8 @@ body.ingame:not(.hintshow) #hint{display:none!important}#ctlTag{position:absolut
 (async function(){
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const bootBar=$('#bootBar'), bootTip=$('#bootTip');
-window.addEventListener('error', (e)=>{ try{ if(bootTip && ($('#boot') && getComputedStyle($('#boot')).display!=='none')){ bootTip.textContent = 'Error: ' + (e && e.message ? e.message : 'Script error'); console.error(e.error||e.message); } }catch(_){} });
-window.addEventListener('unhandledrejection', (e)=>{ try{ const msg = e && e.reason && (e.reason.message||e.reason) ? (e.reason.message||e.reason) : 'Load failed'; if(bootTip && ($('#boot') && getComputedStyle($('#boot')).display!=='none')){ bootTip.textContent = 'Error: ' + msg; } console.error(e.reason||e); }catch(_){} });
+window.addEventListener('error', (e)=>{ try{ if(bootTip && ($('#boot') && getComputedStyle($('#boot')).display!=='none')){ bootTip.textContent = 'Error: ' + (e && e.message ? e.message : 'Script error'); console.error(e.error||e.message||e); } }catch(_){} });
+window.addEventListener('unhandledrejection', (e)=>{ try{ const msg = (e && e.reason && (e.reason.message||String(e.reason))) || 'Load failed'; if(bootTip && ($('#boot') && getComputedStyle($('#boot')).display!=='none')){ bootTip.textContent = 'Error: ' + msg; } console.error(e.reason||e); }catch(_){} });
 const TIPS=['Release at the top of your jump. A green window means a perfect shot.','Hold sprint and press shoot near the rim to dunk.','Pump fakes get jumpy defenders in the air.','Zone defenses leave the corners open. Swing the ball.','Sprinting drains stamina. Tired players shoot worse.','Three makes in a row and you heat up.','Driving into contact can earn you free throws.','Call for the ball with pass when an AI teammate has it.'];
 bootTip.textContent=TIPS[(Math.random()*TIPS.length)|0]; bootBar.style.width='20%';
 function loadScript(src){
@@ -915,7 +915,7 @@ async function loadThree(){
 }
 let THREE;
 try{ THREE = await loadThree(); }
-catch(e){ console.error(e); bootTip.textContent='Could not load 3D engine (CDN blocked).'; throw e; }
+catch(e){ console.error(e); bootTip.textContent='Could not load 3D engine (CDN blocked on this network).'; throw e; }
 bootBar.style.width='55%';
 
 /* ================= utils ================= */
