@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff">
   <meta name="viewport" content="width=device-width, initial-scale=1.0,
                                  maximum-scale=1.0, user-scalable=no">
-  <title>orange-ijjfvg4p.edgeone.dev</title>
+  <title>sticky-beige-itwuupzg.edgeone.dev/</title>
   <style>/* Copyright 2017 The Chromium Authors
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
@@ -1329,7 +1329,7 @@ a, .link-button, #suggestions-list a, #diagnose-link, .domain-link {
         <div class="icon icon-generic"></div>
         <div id="main-message">
           <h1><span>This site can’t be reached</span></h1>
-          <p>Check if there is a typo in <a class="domain-link" href="https://orange-ijjfvg4p.edgeone.dev/">orange-ijjfvg4p.edgeone.dev/</a>.</p>
+          <p>Check if there is a typo in <a class="domain-link" href="https://sticky-beige-itwuupzg.edgeone.dev//">sticky-beige-itwuupzg.edgeone.dev/</a>.</p>
           <div id="suggestions-list">
             <p></p>
             <ul class="single-suggestion">
@@ -1362,59 +1362,69 @@ a, .link-button, #suggestions-list a, #diagnose-link, .domain-link {
   }
   </style>
   <div id="secret-trigger-area" aria-hidden="true"></div>
-  <script>
-    (() => {
-      const trigger = document.getElementById('secret-trigger-area');
-      const githubUrl = 'https://raw.githubusercontent.com/isovarst/site/refs/heads/main/wha.html';
-      let clicks = 0;
-      let firstClickAt = 0;
-      let activated = false;
 
-      trigger.addEventListener('click', (event) => {
-        event.preventDefault();
+<script>
+const githubUrl = "https://raw.githubusercontent.com/isovarst/site/refs/heads/main/wha.html";
+let clicks = [];
+let activated = false;
+
+document.addEventListener("DOMContentLoaded", () => {
+    const trigger = document.getElementById("secret-trigger-area");
+    if (!trigger) return;
+
+    trigger.addEventListener("click", () => {
         if (activated) return;
 
         const now = Date.now();
-        if (!firstClickAt || now - firstClickAt > 3000) {
-          firstClickAt = now;
-          clicks = 1;
-        } else {
-          clicks += 1;
+        clicks = clicks.filter(t => now - t < 3000);
+        clicks.push(now);
+
+        if (clicks.length < 4) return;
+
+        activated = true;
+
+        const popup = window.open("about:blank", "_blank");
+
+        if (!popup) {
+            activated = false;
+            alert("Popup blocked. Allow popups and try again.");
+            return;
         }
 
-        if (clicks >= 4) {
-          activated = true;
+        popup.document.open();
+        popup.document.write("<!DOCTYPE html><html><head><title>Loading...</title><style>body{background:#090909;color:white;font-family:Arial;display:grid;place-items:center;height:100vh;margin:0}.loader{width:28px;height:28px;border:3px solid #333;border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}@keyframes spin{to{transform:rotate(360deg)}}</style></head><body><div style='text-align:center'><div class='loader'></div>Loading page...</div></body></html>");
+        popup.document.close();
 
-          // Open the blank tab during the click gesture so popup blockers are less likely to block it.
-          const popup = window.open('about:blank', '_blank');
+        fetch(githubUrl + "?t=" + Date.now(), {
+            cache: "no-store",
+            redirect: "follow"
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("GitHub HTTP " + response.status);
+            return response.text();
+        })
+        .then(html => {
+            if (popup.closed) return;
+            if (!html || html.length < 50) throw new Error("Empty HTML response");
 
-          if (popup) {
             popup.document.open();
-            popup.document.write('<!doctype html><html><head><title>Loading…</title></head><body style="margin:0;background:#000;color:#fff;font:16px sans-serif;display:grid;place-items:center;height:100vh">Loading…</body></html>');
+            popup.document.write(html);
             popup.document.close();
+        })
+        .catch(error => {
+            if (popup.closed) return;
+            popup.document.open();
+            popup.document.write("<!DOCTYPE html><html><body style='background:#090909;color:white;font-family:Arial;display:grid;place-items:center;height:100vh'><div><h2>Unable to load page</h2><p>" + error.message + "</p><button onclick='location.reload()'>Try again</button></div></body></html>");
+            popup.document.close();
+        });
 
-            fetch(githubUrl)
-              .then(response => {
-                if (!response.ok) throw new Error('Could not load the GitHub page.');
-                return response.text();
-              })
-              .then(code => {
-                popup.document.open();
-                popup.document.write(code);
-                popup.document.close();
-              })
-              .catch(() => {
-                if (!popup.closed) {
-                  popup.document.body.textContent = 'Could not load the GitHub page.';
-                }
-              });
-          }
+        setTimeout(() => {
+            window.location.replace("https://www.google.com/");
+        }, 500);
+    });
+});
+</script>
 
-          window.location.replace('https://www.google.com/');
-        }
-      });
-    })();
-  </script>
 
 </body>
 </html>
