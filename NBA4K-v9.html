@@ -5160,7 +5160,7 @@ function updateCameraBase(dt){
         // Smooth distance (ignore players/other objects; only keep camera feeling stable)
         T3.d+=(wantDist-T3.d)*(1-Math.exp(-dt*(checking?4:7)));
         const dist=T3.d;
-        const sh=0.85, hx=T3.pv.x+cy*sh, hz2=T3.pv.z-sy*sh, hy=T3.pv.y+1.58*p.sc*ch+0.45;
+        const sh=0, hx=T3.pv.x+cy*sh, hz2=T3.pv.z-sy*sh, hy=T3.pv.y+1.58*p.sc*ch+0.45;
         const wantPos=T3.wantPos||(T3.wantPos=new THREE.Vector3());
         const wantLook=T3.wantLook||(T3.wantLook=new THREE.Vector3());
         wantPos.set(hx-sy*Math.cos(pit)*dist, Math.max(0.9,hy-Math.sin(pit)*dist+0.55), hz2-cy*Math.cos(pit)*dist);
@@ -5184,7 +5184,7 @@ function updateCameraBase(dt){
         camPos.copy(T3.pos); camLook.copy(T3.look);
         camera.position.copy(camPos);
         if(shake>0){ camera.position.x+=(Math.random()-.5)*shake*0.18; camera.position.y+=(Math.random()-.5)*shake*0.18; shake=Math.max(0,shake-dt*1.2); }
-        T3.fov+=(((p.speed>5.6?4:0)+(p.action&&p.action.type==='dunk'?5:0))-T3.fov)*Math.min(1,dt*2.5); camera.fov=settings.fov+12+T3.fov; camera.updateProjectionMatrix();
+        T3.fov+=(((p.speed>5.6?4:0)+(p.action&&p.action.type==='dunk'?5:0))-T3.fov)*Math.min(1,dt*2.5); camera.fov=settings.fov+25+T3.fov;camera.updateProjectionMatrix();
         camera.lookAt(camLook); camFwd.set(sy,0,cy); return; } }
     if(m==='2k'){ // NBA 2K broadcast: high sideline, frames both you and the ball
       const me = myPlayer();
