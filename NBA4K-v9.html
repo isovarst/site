@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="https://cdn.pixabay.com/photo/2021/07/23/19/51/basketball-6488065_1280.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#07090f;--s1:rgba(13,16,26,.88);--s2:rgba(255,255,255,.045);--s3:rgba(255,255,255,.085);--bd:rgba(255,255,255,.075);--bd2:rgba(255,255,255,.16);
 --ink:#f3f5fa;--mute:#8d95a8;--dim:#5a6276;--mint:#3dffa8;--gold:#ffc23d;--red:#ff4d5e;--blue:#4db3ff;--r:16px;
@@ -366,6 +367,7 @@ body.cine #cineBars i{height:11vh!important}body.cine #score,body.cine #sc,body.
 .cat .ci svg{width:18px;height:18px;stroke:#cfd5e2;fill:none;stroke-width:2}
 .cat b{display:block;font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:.06em}
 .cat em{font-style:normal;font-size:11px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.cat .cnd{margin-left:auto;flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3b4e;color:#fff;font:800 10px/18px var(--disp,system-ui);font-style:normal;text-align:center;box-shadow:0 0 0 2px rgba(8,11,18,.9)}
 #lockGrid{position:absolute;right:30px;top:16px;width:440px;bottom:28px;display:flex;flex-direction:column}
 .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:auto;padding-right:4px;flex:1}
 .item{--rc:#a7b1c4;height:132px;border-radius:14px;padding:10px;position:relative;text-align:left;background:linear-gradient(165deg,color-mix(in srgb,var(--rc) 30%,#121521),#0d1018 75%);border:1px solid color-mix(in srgb,var(--rc) 40%,transparent);transition:transform .12s,border-color .12s;overflow:hidden}
@@ -1056,6 +1058,46 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 /* ---- tidier mode picker ---- */
 #modes{display:grid!important;grid-template-columns:repeat(20,1fr);gap:7px}#modes .pm:not(.ffa){order:-1;grid-column:span 5}#modes .pm.ffa{grid-column:span 4;min-height:0;padding:9px 6px;justify-content:center}#modes .pm.ffa small{display:none}#modes .pm.ffa b{font-size:11px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#modes .pm.ffa svg{display:none}
 #frAdd{font-size:14px!important;letter-spacing:.06em!important}
+/* ===== account gate + account settings ===== */
+.acc-hid{display:none!important}
+#acct{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;overflow:auto;background:radial-gradient(ellipse at 50% 38%,#161d30,#07090f 72%)}
+#acct.show{display:flex}
+#acct .acc-box{width:min(100%,430px)}
+.acc-wm{font-family:var(--disp);font-weight:800;font-size:46px;letter-spacing:.02em;line-height:1}
+.acc-wm span{color:var(--accent)}
+.acc-kick{font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--mint);margin:10px 0 24px}
+.acc-h{font-family:var(--disp);font-size:36px;font-weight:800;line-height:1.05;margin:0}
+.acc-sub{color:var(--mute);font-size:15px;margin:6px 0 18px}
+.acc-card{padding:20px}
+.acc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--bd)}
+.acc-tabs button{height:40px;border:0;border-radius:9px;background:transparent;color:#aeb8ca;font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.09em;cursor:pointer}
+.acc-tabs button.on{background:rgba(255,255,255,.94);color:#10131a}
+.acc-lbl{font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--mute);margin:16px 0 6px}
+.acc-in{width:100%;height:46px;border-radius:10px;border:1px solid var(--bd2);background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font:600 16px Inter,system-ui,sans-serif;outline:none;transition:border-color .15s,background .15s}
+.acc-in:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.085)}
+.acc-in.ok{border-color:var(--mint)}
+.acc-in.bad{border-color:var(--red)}
+.acc-chk{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--dim)}
+.acc-chk li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.acc-chk li i{font-style:normal;width:14px;text-align:center;font-weight:700}
+.acc-chk li.ok,.acc-chk li.ok i{color:var(--mint)}
+.acc-chk li.bad,.acc-chk li.bad i{color:var(--red)}
+.acc-go{width:100%;height:48px;margin-top:20px;border:0;border-radius:12px;background:var(--accent);color:#111;font-family:var(--disp);font-weight:800;font-size:17px;letter-spacing:.1em;cursor:pointer}
+.acc-go:disabled{opacity:.35;cursor:not-allowed}
+.acc-msg{min-height:18px;margin-top:12px;font-size:13px;line-height:1.5;color:var(--mute)}
+.acc-msg.err{color:var(--red)}
+.acc-msg.good{color:var(--mint)}
+.acc-spin{display:inline-block;width:10px;height:10px;border:2px solid var(--dim);border-top-color:var(--mint);border-radius:50%;animation:accSpin .7s linear infinite}
+@keyframes accSpin{to{transform:rotate(360deg)}}
+.acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.acc-row input{height:40px;min-width:0;flex:1 1 130px;border-radius:9px;border:1px solid var(--bd2);background:rgba(255,255,255,.06);color:var(--ink);padding:0 12px;font:600 14px Inter,system-ui,sans-serif;outline:none}
+.acc-row input:focus{border-color:rgba(255,255,255,.4)}
+.acc-tag{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--accent)}
+.acc-seg{display:inline-flex;border:1px solid var(--bd2);border-radius:10px;overflow:hidden}
+.acc-seg button{height:38px;padding:0 16px;border:0;background:transparent;color:var(--mute);font-family:var(--disp);font-weight:700;letter-spacing:.08em;cursor:pointer}
+.acc-seg button.on{background:rgba(255,255,255,.94);color:#10131a}
+.acc-del{color:var(--red)!important;border-color:rgba(255,77,94,.45)!important}
+.acc-danger{margin-top:8px;border-top:1px solid rgba(255,77,94,.18)}
 </style>
 </head>
 <body>
@@ -1063,6 +1105,43 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 <div id="fade"></div><div id="vig"></div><div id="visFx"></div>
 <div id="tags"></div>
 
+<div id="acct" aria-live="polite">
+  <div class="acc-box">
+    <div class="acc-wm">🏀 NBA<span>4K</span></div>
+    <div class="acc-kick">YOUR NEXT RUN STARTS HERE</div>
+    <h1 class="acc-h" id="agTitle">Create your account</h1>
+    <p class="acc-sub" id="agSub">Pick your username and get on the court.</p>
+    <div class="card acc-card">
+      <div class="acc-tabs">
+        <button type="button" id="agTabS" class="on">CREATE ACCOUNT</button>
+        <button type="button" id="agTabL">LOG IN</button>
+      </div>
+      <form id="agForm" novalidate>
+        <div class="acc-lbl">USERNAME</div>
+        <input class="acc-in" id="agUser" type="text" autocomplete="username" spellcheck="false" placeholder="your_name">
+        <ul class="acc-chk" id="agUserChk">
+          <li id="agLen"><i>○</i><span>3–16 characters</span></li>
+          <li id="agChr"><i>○</i><span>Letters, numbers and underscores only</span></li>
+          <li id="agAv"><i>○</i><span>Username available</span></li>
+        </ul>
+        <div id="agEmailBox">
+          <div class="acc-lbl">EMAIL</div>
+          <input class="acc-in" id="agEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          <ul class="acc-chk"><li id="agMail"><i>○</i><span>Valid email address</span></li></ul>
+        </div>
+        <div class="acc-lbl">PASSWORD</div>
+        <input class="acc-in" id="agPass" type="password" autocomplete="new-password" placeholder="6+ characters">
+        <ul class="acc-chk" id="agPassChk">
+          <li id="agPLen"><i>○</i><span>At least 6 characters</span></li>
+          <li id="agPLet"><i>○</i><span>At least one letter</span></li>
+          <li id="agPNum"><i>○</i><span>At least one number</span></li>
+        </ul>
+        <button class="acc-go" id="agSubmit" type="submit" disabled>CREATE ACCOUNT</button>
+        <div class="acc-msg" id="agMsg" role="status"></div>
+      </form>
+    </div>
+  </div>
+</div>
 <div id="boot" class="scr show" style="display:flex">
   <div class="wm"><svg class="ball-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="ballIconGrad" cx="32%" cy="25%"><stop offset="0" stop-color="#ffbd7d"/><stop offset=".58" stop-color="#ff8735"/><stop offset="1" stop-color="#c64f18"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#ballIconGrad)"/><g fill="none" stroke="#24140c" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 24h41M24 3.5v41M8.8 8.8c10 6 20.4 24.4 30.4 30.4M39.2 8.8C29.2 14.8 18.8 33.2 8.8 39.2"/></g></svg>NBA4K</div>
   <div class="pbar"><i id="bootBar"></i></div>
@@ -1224,6 +1303,283 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
   <div class="ovb"><button class="btn pri" id="btnAgain">PLAY AGAIN</button><button class="btn" id="btnLobby">LOBBY</button></div>
 </div></div>
 
+<script>
+/* NBA4K accounts: sign-up / login gate, Supabase profile + ranked leaderboard, account settings helpers */
+(()=>{
+const SB_URL='https://xxyyuucxydmqbpyghiez.supabase.co';
+const SB_KEY='sb_publishable_FcNP5rOlcs-Nj-M_RZt4zg_2SKIIZPY';
+const AUTH_DOMAIN='accounts.nba4k.invalid'; /* internal login address only, never shown to players */
+const $=id=>document.getElementById(id);
+const USER_RE=/^[A-Za-z0-9_]{3,16}$/;
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const pwOK=p=>p.length>=6&&/[A-Za-z]/.test(p)&&/[0-9]/.test(p);
+let db=null, ACC=null, onDone=null, mode='signup', avT=0, avSeq=0, avState='idle', busy=false, lastRankKey='', rankT=0;
+
+function initDb(){
+  if(db) return true;
+  if(!window.supabase||!window.supabase.createClient) return false;
+  db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  return true;
+}
+const authEmail=u=>String(u).trim().toLowerCase()+'@'+AUTH_DOMAIN;
+
+function friendly(e){
+  const m=String((e&&e.message)||e||'');
+  if(/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'Connection problem. Check your internet and try again.';
+  if(/schema cache|Could not find the function|does not exist/i.test(m)) return 'The database is not set up yet. Run the account SQL in Supabase first.';
+  if(/Invalid login credentials/i.test(m)) return 'Wrong username or password.';
+  if(/profiles_username_unique|already registered|User already registered/i.test(m)) return 'That username is already taken.';
+  if(/account_private_email_unique/i.test(m)) return 'That email is already on another account.';
+  if(/Email not confirmed/i.test(m)) return 'Email confirmation is still on in Supabase. Turn it off (see setup steps).';
+  if(/Password should be at least/i.test(m)) return 'Password must be at least 6 characters.';
+  if(/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+  return m||'Something went wrong.';
+}
+
+/* Old local saves from before accounts existed are removed. Per-account saves (keys with ':' + user id) are kept. */
+function wipeLegacy(){
+  try{
+    const ks=[];
+    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^(hoopline|nba4k)/i.test(k)&&!k.includes(':')) ks.push(k); }
+    ks.forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
+
+function showGate(){ $('acct').classList.add('show'); }
+function hideGate(){ $('acct').classList.remove('show'); }
+function setMsg(t,c){ const m=$('agMsg'); m.textContent=t; m.className='acc-msg'+(c?' '+c:''); }
+function mark(li,st){
+  li.classList.remove('ok','bad');
+  if(st===true) li.classList.add('ok'); else if(st===false) li.classList.add('bad');
+  li.firstElementChild.textContent=st===true?'✓':st===false?'✗':'○';
+}
+function markIn(el,st){ el.classList.toggle('ok',st===true); el.classList.toggle('bad',st===false); }
+
+function paintUser(){
+  const S=mode==='signup', v=$('agUser').value, t=v.length>0;
+  const lenOK=v.length>=3&&v.length<=16, chrOK=/^[A-Za-z0-9_]+$/.test(v);
+  if(S){
+    mark($('agLen'),t?lenOK:null);
+    mark($('agChr'),t?chrOK:null);
+    mark($('agAv'),avState==='ok'?true:avState==='taken'?false:null);
+    if(avState==='checking') $('agAv').firstElementChild.innerHTML='<span class="acc-spin"></span>';
+  }
+  let b=null;
+  if(S&&t){ if(!(lenOK&&chrOK)||avState==='taken') b=false; else if(avState==='ok') b=true; }
+  markIn($('agUser'),b);
+}
+function paintEmail(){
+  if(mode!=='signup') return;
+  const e=$('agEmail').value.trim(), t=e.length>0, ok=EMAIL_RE.test(e);
+  mark($('agMail'),t?ok:null); markIn($('agEmail'),t?ok:null);
+}
+function paintPass(){
+  const p=$('agPass').value, t=p.length>0, S=mode==='signup';
+  if(S){ mark($('agPLen'),t?p.length>=6:null); mark($('agPLet'),t?/[A-Za-z]/.test(p):null); mark($('agPNum'),t?/[0-9]/.test(p):null); }
+  markIn($('agPass'),S&&t?pwOK(p):null);
+}
+function updateSubmit(){
+  const S=mode==='signup', u=$('agUser').value, p=$('agPass').value, e=$('agEmail').value.trim();
+  const ok=S?(USER_RE.test(u)&&avState==='ok'&&EMAIL_RE.test(e)&&pwOK(p)):(u.trim().length>0&&p.length>0);
+  $('agSubmit').disabled=!ok||busy;
+}
+function paintAll(){ paintUser(); paintEmail(); paintPass(); updateSubmit(); }
+
+function setMode(m){
+  mode=m; const S=m==='signup';
+  $('agTabS').classList.toggle('on',S); $('agTabL').classList.toggle('on',!S);
+  $('agTitle').textContent=S?'Create your account':'Welcome back';
+  $('agSub').textContent=S?'Pick your username and get on the court.':'Log in and get back on the court.';
+  $('agSubmit').textContent=S?'CREATE ACCOUNT':'LOG IN';
+  $('agUserChk').classList.toggle('acc-hid',!S);
+  $('agPassChk').classList.toggle('acc-hid',!S);
+  $('agEmailBox').classList.toggle('acc-hid',!S);
+  $('agPass').setAttribute('autocomplete',S?'new-password':'current-password');
+  setMsg('');
+  if(S&&$('agUser').value) scheduleAvail();
+  else paintAll();
+}
+
+function scheduleAvail(){
+  clearTimeout(avT); avSeq++;
+  const v=$('agUser').value;
+  if(!USER_RE.test(v)) avState='idle';
+  else { avState='checking'; const seq=avSeq; avT=setTimeout(()=>checkAvail(v,seq),350); }
+  paintAll();
+}
+async function checkAvail(v,seq){
+  if(!initDb()){ avState='error'; paintAll(); return; }
+  const {data,error}=await db.rpc('is_username_available',{candidate:v});
+  if(seq!==avSeq) return;   /* the player kept typing: ignore this answer */
+  if(error){ avState='error'; setMsg(friendly(error),'err'); }
+  else avState=data===true?'ok':'taken';
+  paintAll();
+}
+
+async function loadAccount(user){
+  const uid=user.id;
+  const [p1,p2]=await Promise.all([
+    db.from('profiles').select('id,username,display_name,show_on_leaderboard').eq('id',uid).maybeSingle(),
+    db.from('account_private').select('email,password_changed_at,name_changed_at').eq('user_id',uid).maybeSingle()
+  ]);
+  if(p1.error) throw p1.error;
+  if(p2.error) throw p2.error;
+  if(!p1.data) throw new Error('This account has no profile yet. Log in again or make a new account.');
+  const P=p1.data, Q=p2.data||{};
+  ACC={uid,username:P.username,name:P.display_name||P.username,show:P.show_on_leaderboard!==false,email:Q.email||'',pwAt:Q.password_changed_at||null,nameAt:Q.name_changed_at||null};
+  const W=await db.rpc('wallet_get'); if(W.error) throw W.error; if(!W.data||!W.data.wallet) throw new Error('Could not load your wallet.'); ACC.wallet=W.data.wallet;
+  return ACC;
+}
+
+async function finish(user,fresh){
+  if(fresh) wipeLegacy();          /* a brand-new account starts with no old saves */
+  await loadAccount(user);
+  hideGate(); setMsg('');
+  if(onDone){ const f=onDone; onDone=null; f(ACC); }
+}
+
+async function doSignup(){
+  const u=$('agUser').value, em=$('agEmail').value.trim(), pw=$('agPass').value;
+  setMsg('Creating your account…');
+  const {data,error}=await db.auth.signUp({email:authEmail(u),password:pw,options:{data:{username:u,email:em}}});
+  if(error){
+    const {data:free}=await db.rpc('is_username_available',{candidate:u});
+    if(free===false){ avState='taken'; paintAll(); throw new Error('That username is already taken.'); }
+    if(/Database error saving new user/i.test(error.message)) throw new Error('Could not create the account. That email may already be in use.');
+    throw error;
+  }
+  if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){ avState='taken'; paintAll(); throw new Error('That username is already taken.'); }
+  if(!data.session) throw new Error('Email confirmation is still on in Supabase. Turn it off, then sign up again (see setup steps).');
+  await finish(data.session.user,true);
+}
+
+async function doLogin(){
+  const u=$('agUser').value.trim(), pw=$('agPass').value;
+  setMsg('Logging in…');
+  const {data,error}=await db.auth.signInWithPassword({email:authEmail(u),password:pw});
+  if(error) throw error;
+  await finish(data.user,false);
+}
+
+function gate(){
+  return new Promise(resolve=>{
+    onDone=resolve;
+    setMode('signup');
+    showGate();
+    if(!initDb()){ setMsg('Could not load the account service. Check your internet connection and reload.','err'); return; }
+    (async()=>{
+      try{
+        const {data:{session}}=await db.auth.getSession();
+        if(session) await finish(session.user,false);
+      }catch(e){ setMsg(friendly(e),'err'); }
+    })();
+  });
+}
+
+/* ---- gate wiring ---- */
+$('agTabS').addEventListener('click',()=>setMode('signup'));
+$('agTabL').addEventListener('click',()=>setMode('login'));
+$('agUser').addEventListener('input',()=>{ setMsg(''); if(mode==='signup') scheduleAvail(); else paintAll(); });
+$('agEmail').addEventListener('input',()=>{ setMsg(''); paintAll(); });
+$('agPass').addEventListener('input',()=>{ setMsg(''); paintAll(); });
+$('agForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  if($('agSubmit').disabled) return;
+  if(!initDb()){ setMsg('Could not reach the account service. Check your internet and reload.','err'); return; }
+  busy=true; updateSubmit();
+  $('agSubmit').textContent=mode==='signup'?'CREATING…':'LOGGING IN…';
+  try{ if(mode==='signup') await doSignup(); else await doLogin(); }
+  catch(e){ setMsg(friendly(e),'err'); }
+  finally{ busy=false; $('agSubmit').textContent=mode==='signup'?'CREATE ACCOUNT':'LOG IN'; updateSubmit(); }
+});
+
+/* ---- account actions used by the Settings ACCOUNT tab ---- */
+async function setDisplayName(n){
+  const {error}=await db.rpc('set_display_name',{new_name:n});
+  if(error) throw new Error(friendly(error));
+  ACC.name=n; ACC.nameAt=new Date().toISOString();
+  return {name:n};
+}
+async function setShow(b){
+  const {error}=await db.rpc('set_show_on_leaderboard',{p_show:!!b});
+  if(error) throw new Error(friendly(error));
+  ACC.show=!!b;
+}
+async function setEmail(e){
+  const v=String(e||'').trim();
+  if(!EMAIL_RE.test(v)) throw new Error('Enter a valid email address.');
+  const {error}=await db.rpc('set_contact_email',{new_email:v});
+  if(error) throw new Error(friendly(error));
+  ACC.email=v;
+}
+async function changePassword(p){
+  if(!pwOK(p)) throw new Error('Passwords need 6+ characters, with a letter and a number.');
+  const {error}=await db.auth.updateUser({password:p});
+  if(error) throw new Error(friendly(error));
+  ACC.pwAt=new Date().toISOString();
+}
+async function logout(){ try{ await db.auth.signOut(); }catch(e){} location.reload(); }
+async function deleteAccount(){
+  const {error}=await db.rpc('delete_my_account');
+  if(error) throw new Error(friendly(error));
+  try{ await db.auth.signOut({scope:'local'}); }catch(e){}
+  location.reload();
+}
+
+/* Ranked results are saved to the database a moment after they change (coalesced). */
+function submitRank(d){
+  if(!ACC||!initDb()) return;
+  const key=JSON.stringify(d.look||{});
+  if(key===lastRankKey) return;
+  clearTimeout(rankT);
+  rankT=setTimeout(async()=>{
+    try{
+      const {error}=await db.rpc('submit_rank',{p_look:d.look||{}});
+      if(!error) lastRankKey=key;
+    }catch(e){}
+  },1500);
+}
+async function rpc(name,args){
+  if(!initDb()) return {ok:false,error:'Account service unavailable.'};
+  const {data,error}=await db.rpc(name,args||{});
+  if(error){ let w=null; try{ const g=await db.rpc('wallet_get'); w=(g.data&&g.data.wallet)||null; }catch(e){} return {ok:false,error:friendly(error),wallet:w}; }
+  return data||{ok:false,error:'Empty response'};
+}
+async function board(){
+  if(!initDb()) throw new Error('Account service unavailable.');
+  const {data,error}=await db.rpc('get_leaderboard',{p_limit:100});
+  if(error) throw new Error(friendly(error));
+  return data||[];
+}
+
+/* Per-account game state (everything: profile, height, gear, settings, friends, career, …).
+   Backed by the game_saves table + save_game_state/get_game_state RPCs. */
+async function saveState(state){
+  if(!ACC||!initDb()) return {ok:false,error:'Account service unavailable.'};
+  const {data,error}=await db.rpc('save_game_state',{p_state:state||{}});
+  if(error) throw new Error(friendly(error));
+  return data||{ok:true};
+}
+async function loadState(){
+  if(!ACC||!initDb()) return null;
+  try{
+    const {data,error}=await db.rpc('get_game_state');
+    if(error){
+      /* table/functions not installed yet: fall back to the local cache so the game still works */
+      if(/schema cache|Could not find the function|does not exist|game_saves/i.test(String(error.message||''))) return null;
+      throw new Error(friendly(error));
+    }
+    return data||null;
+  }catch(e){ return null; }
+}
+
+window.NBA4K_ACCOUNT={gate,uid:()=>ACC?ACC.uid:null,acct:()=>ACC,submitRank,rpc,board,saveState,loadState,setDisplayName,setShow,setEmail,changePassword,logout,deleteAccount,pwOK};
+
+/* one-time reset of old local data from before accounts existed */
+try{ if(!localStorage.getItem('acct_fresh_v1')){ wipeLegacy(); localStorage.setItem('acct_fresh_v1','1'); } }catch(e){}
+setMode('signup');
+})();
+</script>
 <script type="module">
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const bootBar=$('#bootBar'), bootTip=$('#bootTip');
@@ -1331,7 +1687,7 @@ function renderTeam(){ if(inParty()){ const host=$('#teamBody'); const fresh=tmL
   const nm=host.querySelector('.mt-name2'); if(nm) nm.onchange=()=>{ o.name=nm.value.toUpperCase().slice(0,16)||'PLAYER'; save(true); };
   const nn=host.querySelector('.mt-n2'); if(nn) nn.onchange=()=>{ const v=Math.max(0,Math.min(99,parseInt(nn.value)||0)); if(M.pl.some(x=>x!==o&&x.num===v)){ toastMenu('NUMBER TAKEN','PICK ANOTHER','#ff4d5e'); return renderTeam(); } o.num=v; save(true); };
   const ar=host.querySelector('#mtArch'); if(ar) ar.onchange=()=>{ o.arch=ar.value; const b=ARCH[o.arch].r; for(const [k] of MT_KEYS) o.r[k]=clamp(b[k]+o.ups*0.004,0.2,MT_CAP[k]); save(true); };
-  host.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const k=b.dataset.up, c=mtCost(o); if(SAVE.coins<c) return; SAVE.coins-=c; o.r[k]=Math.min(MT_CAP[k],o.r[k]+(k==='spd'?0.01:0.02)); o.ups++; sfx('buy'); renderTop(); save(false); });
+  host.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const k=b.dataset.up, c=mtCost(o); if(SAVE.coins<c) return; walletCall('wallet_spend_coins',{p_amount:c,p_reason:'team'}).then(r=>{ if(!r||!r.ok) return; o.r[k]=Math.min(MT_CAP[k],o.r[k]+(k==='spd'?0.01:0.02)); o.ups++; sfx('buy'); save(false); }); });
   host.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.sw; const t=M.pl[sel]; M.pl[sel]=M.pl[k]; M.pl[k]=t; toastMenu('SWAPPED',t.name,null); persist(); const slot=j=>j<2?j:j+1; if(k<4){ stage.sel=slot(k); mtBenchSel=-1; } else if(onStage){ stage.sel=slot(sel); } else { mtBenchSel=k; } stageRefresh(true); tmLast=-9; renderTeam(); }); }
 function renderTeamMe(host,fresh){ const me=myProfile(), C=SAVE.career||careerBase(), g=Math.max(1,C.g), t=C.t;
   const tabs=`<div class="tm-tabs"><button data-v="locker" class="${teamView==='locker'?'on':''}">LOCKER</button><button data-v="stats" class="${teamView==='stats'?'on':''}">STATS</button></div>`; let body='';
@@ -1435,8 +1791,17 @@ const DEF_EQ={ankle:'k_rag',fun:'x_none',fun2:'x_none',fun3:'x_none',arms2:'a_no
 const PAL={toxic:['#7cff3a','#c8ff9a','#2a6b0a'],blood:['#ff3b3b','#ff9a9a','#7a0010'],ocean:['#5cc8ff','#bfe8ff','#1d4fbf'],sun:['#fff1b0','#ffd23a','#ff9d00'],shadow:['#3a3f52','#6a7088','#0b0c10'],candy:['#ff9cc2','#9fd8ff','#ffffff'],spark:['#ffffff','#fff1b0','#ffd23a'],wings:['#ffffff','#fff7c2','#ffe27a'],phoenix:['#ff3d00','#ff9d00','#ffd166','#ffffff'],tornado:['#ffffff','#cfe6ff','#7fa6ff'],orbit:['#5cf2ff','#ff6bd6','#ffffff'],rune:['#c08bff','#5cf2ff','#ffffff'],matrix:['#3dffa8','#b5ffe0','#00c070'],sakura:['#ffc4dd','#ff9cc2','#ffffff','#ff6b9d'],storm:['#d6dbe6','#9aa3b4','#6b7385'],rainbow:['#ff4d5e','#ff9d2e','#ffe14d','#3dffa8','#4db3ff','#b26bff'],comet:['#ffffff','#bff6ff','#5cf2ff'],ghost:['#d6f2ff','#a99bff','#ffffff'],fireworks:['#ff4d5e','#ffc23d','#3dffa8','#4db3ff','#ff6bd6','#ffffff'],vortex:['#9fe6ff','#ffffff','#2a7bff'],dragon:['#ff5a1f','#ffb020','#5cc8ff','#e0f6ff'],blackhole:['#c08bff','#8a3cff','#ffffff'],quake:['#c9a27a','#8a6a48','#ffe0b0'],emerald:['#3dffa8','#b5ffe0','#00e08a'],inferno:['#ff5a1f','#ffb020','#ffe08a'],thunder:['#5cc8ff','#e0f6ff','#7a6bff'],frost:['#d9f6ff','#ffffff','#6fd3ff'],galaxy:['#b26bff','#ff6bd6','#6b8bff'],confetti:['#ff4d5e','#ffc23d','#3dffa8','#4db3ff','#b26bff','#ffffff'],gold:['#ffd54a','#fff1b0','#ff9d00'],nova:['#ffffff','#ff8ad8','#8ae1ff'],void:['#8a3cff','#c08bff','#5a1ab0'],ice:['#e6faff','#9fe6ff','#ffffff'],meteor:['#ff5a1f','#ffb020','#ffffff'],wave:['#ffffff','#9fd8ff'],classic:['#ffffff','#ffd9a0'],embers:['#ff6a00','#ffb020','#ff3d00'],electric:['#9fe6ff','#ffffff','#4d7bff'],prism:['#ff4d5e','#ffc23d','#3dffa8','#4db3ff','#b26bff'],neon:['#ff3fa8','#5cf2ff'],wind:['#ffffff','#cfd8e6']};
 
 /* ================= save ================= */
-const SKEY='hoopline_v2';
-const SAVE=Object.assign({coins:2500,xp:0,level:1,owned:[],eq:{...DEF_EQ},prof:{name:'',num:23,skin:2,h:2.0,arch:'slasher',model:'classic',jc:'#ffffff',jt:'#111111'}},(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}})());
+const ACCT=await window.NBA4K_ACCOUNT.gate(); /* nothing loads until the player is signed in */
+const SKEY='hoopline_v2:'+ACCT.uid;
+const SETKEY='hoopline_v2_set:'+ACCT.uid;
+/* Pull the account's server save first so height, gear, profile, settings and friends follow the account
+   across every device/browser. If the cloud copy is missing (or the SQL has not been run yet) the local
+   per-account cache is used instead. */
+let CLOUD=null; try{ CLOUD=await Promise.race([window.NBA4K_ACCOUNT.loadState(),new Promise(r=>setTimeout(()=>r(null),6000))]); }catch(e){ CLOUD=null; }
+const LOCAL_SAVE=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||null;}catch(e){return null;}})();
+const CLOUD_SAVE=(CLOUD&&CLOUD.save&&typeof CLOUD.save==='object')?CLOUD.save:null;
+const BASE_SAVE=(CLOUD_SAVE&&(!LOCAL_SAVE||(CLOUD_SAVE.savedAt||0)>=(LOCAL_SAVE.savedAt||0)))?CLOUD_SAVE:(LOCAL_SAVE||{});
+const SAVE=Object.assign({coins:2500,xp:0,level:1,owned:[],eq:{...DEF_EQ},prof:{name:'',num:23,skin:2,h:2.0,arch:'slasher',model:'classic',jc:'#ffffff',jt:'#111111'}},BASE_SAVE);
 SAVE.eq=Object.assign({...DEF_EQ},SAVE.eq);
 const MULTI={fun:[['fun','fun2','fun3'],'x_none'],arms:[['arms','arms2','arms3'],'a_none'],face:[['face','face2'],'f_none'],head:[['head','head2'],'hd_none']}; const eqCat=k=>k.startsWith('fun')?'fun':/^arms[23]$/.test(k)?'arms':k==='face2'?'face':k==='head2'?'head':k;
 // put every equipped multi-slot item back into the category it belongs to now (older saves had hats etc. in the extras slots)
@@ -1453,9 +1818,54 @@ const ATTR_RANGE={bag:[0,0],sht:[.42,1.0],mid:[.48,1.0],dnk:[.4,1.0],hnd:[.48,1.
 const ARCH_AVG={bag:0,sht:.76,mid:.8,dnk:.69,hnd:.76,spd:1.04,def:.72,blk:.57,stam:1};
 function ratingFor(k,pts,arch){ const [lo,hi]=ATTR_RANGE[k]; const bias=(((ARCH[arch]||ARCH.slasher).r[k]||0)-ARCH_AVG[k])*0.35; const eff=pts<=ATTR_MAX?pts:ATTR_MAX+(1-Math.pow(0.9,pts-ATTR_MAX))*6; return lo+(hi-lo)*clamp(eff,0,ATTR_MAX+6)/ATTR_MAX+bias; }
 if(SAVE.statsV!==4){ SAVE.statsV=4; for(const k in SAVE.attr) SAVE.attr[k]=0; SAVE.sp=15+Math.max(0,(SAVE.level-1)*2); } // v4: escalating costs, everything re-spec'd
-if(!SAVE.prof.name) SAVE.prof.name=pick(['HOOPER','SWISH','BUCKETS','RAINMAN','SKYWALK','BLOCKPARTY','DIMES'])+((Math.random()*90+10)|0);
+SAVE.prof.name=ACCT.name; /* the display name comes from the account */
 for(const it of ITEMS) if(it.free&&!SAVE.owned.includes(it.id)) SAVE.owned.push(it.id);
-function persist(){ try{ localStorage.setItem(SKEY,JSON.stringify(SAVE)); }catch(e){} }
+/* items you own but have not looked at yet (drives the red Locker / category dots) */
+const HAD_SEEN=Array.isArray(SAVE.seenItems);
+if(!HAD_SEEN) SAVE.seenItems=SAVE.owned.slice();
+let WQ=Promise.resolve();
+function walletSync(w,quiet){ if(!w||typeof w!=='object') return;
+  if(!SAVE.rk) SAVE.rk={rp:0,w:0,l:0,streak:0,lvl:1,xp:0,peak:0,hist:[]};
+  SAVE.coins=w.coins|0; SAVE.xp=w.xp|0; SAVE.level=Math.max(1,w.level|0); SAVE.sp=w.sp|0;
+  SAVE.attr=Object.fromEntries(ATTRS.map(([k])=>[k,((w.attr||{})[k])|0]));
+  SAVE.owned=(Array.isArray(w.owned)?w.owned:[]).filter(id=>ITEM[id]);
+  SAVE.moves=Array.isArray(w.moves)?w.moves.slice():[];
+  SAVE.bp={xp:w.bpXp|0,prem:!!w.bpPrem,claimed:Array.isArray(w.bpClaimed)?w.bpClaimed.slice():[]};
+  if(w.rank){ const R=w.rank; SAVE.rk.rp=R.rp|0; SAVE.rk.w=R.wins|0; SAVE.rk.l=R.losses|0; SAVE.rk.lvl=Math.max(1,R.rankLevel|0); SAVE.rk.xp=R.rankXp|0; }
+  if(!quiet){ try{ renderTop(); }catch(e){} try{ renderPass(); }catch(e){} try{ if($('#mpSideBody')) renderMpSide(); }catch(e){} }
+  try{ notifTick(); }catch(e){}
+}
+function walletCall(name,args,quiet){
+  const run=()=>NBA4K_ACCOUNT.rpc(name,args||{}).then(r=>{ if(r&&r.wallet) walletSync(r.wallet,!!quiet); if(!r||!r.ok){ toastMenu('NOT ALLOWED',(r&&r.error)||'Server error','#ff4d5e'); return null; } return r; }).catch(e=>{ toastMenu('CONNECTION',(e&&e.message)||'Could not reach the server','#ff4d5e'); return null; });
+  const p=WQ.then(run); WQ=p.then(()=>{},()=>{}); return p;
+}
+walletSync(ACCT.wallet,true);
+/* first time this account loads here: everything already owned counts as seen, only future unlocks get dots */
+if(!HAD_SEEN){ SAVE.seenItems=SAVE.owned.slice(); }
+/* ---- cloud save: debounced, coalesced write of the whole account state to Supabase ---- */
+let cloudTimer=0, cloudBusy=false, cloudAgain=false, cloudLast=null;
+function cloudSnapshot(){
+  const s=Object.assign({},SAVE);
+  /* these are big peer caches / transient flags, not really "your" save */
+  delete s.reg; delete s.known; delete s.rankLive;
+  s.savedAt=SAVE.savedAt||Date.now();
+  let st=null; try{ st=settings; }catch(e){ st=null; }
+  return {v:1,save:s,settings:st?Object.assign({},st):null};
+}
+async function flushCloudSave(){
+  cloudTimer=0;
+  if(!window.NBA4K_ACCOUNT||!window.NBA4K_ACCOUNT.saveState) return;
+  let snap; try{ snap=cloudSnapshot(); }catch(e){ return; }
+  let js; try{ js=JSON.stringify(snap); }catch(e){ return; }
+  if(js===cloudLast) return;
+  if(cloudBusy){ cloudAgain=true; return; }
+  cloudBusy=true;
+  try{ await window.NBA4K_ACCOUNT.saveState(snap); cloudLast=js; }catch(e){}
+  cloudBusy=false;
+  if(cloudAgain){ cloudAgain=false; scheduleCloudSave(1200); }
+}
+function scheduleCloudSave(delay){ clearTimeout(cloudTimer); cloudTimer=setTimeout(flushCloudSave,delay||1800); }
+function persist(){ SAVE.savedAt=Date.now(); try{ localStorage.setItem(SKEY,JSON.stringify(SAVE)); }catch(e){} try{ if(window.NBA4K_ACCOUNT&&SAVE.rk) NBA4K_ACCOUNT.submitRank({rp:SAVE.rk.rp|0,w:SAVE.rk.w|0,l:SAVE.rk.l|0,lvl:SAVE.level|0,look:{prof:SAVE.prof,eq:SAVE.eq}}); }catch(e){} try{ scheduleCloudSave(); }catch(e){} }
 /* ================= CELEBRATION STUDIO v2 (Roblox-style animation editor) ================= */
 const ABONES=[['bd','Body',6],['hd','Head',3],['sp','Torso',3],['hp','Hips',3],['rs','R Arm',3],['re','R Elbow',1],['ls','L Arm',3],['le','L Elbow',1],['rh','R Leg',3],['rk','R Knee',1],['lh','L Leg',3],['lk','L Knee',1]];
 const BONE_N=Object.fromEntries(ABONES.map(b=>[b[0],b])); const BONE_IDS=ABONES.map(b=>b[0]);
@@ -1686,11 +2096,17 @@ const myProfile=()=>({lvl:SAVE.level,attr:{...SAVE.attr},moves:SAVE.moves.slice(
 
 /* ================= settings ================= */
 const ACTIONS=[['up','Move forward','KeyW'],['down','Move back','KeyS'],['left','Move left','KeyA'],['right','Move right','KeyD'],['sprint','Sprint (hold) · SHIFT','ShiftLeft'],['vision','Jump / contest · SPACE (shoots when you have the ball)','Space'],['wheel','Drive finish: layup / dunk near the rim · CTRL','ControlLeft'],['shoot','Shoot (keyboard)','KeyJ'],['pass','Pass / Switch / Call','KeyE'],['move','Crossover / Steal','KeyQ'],['spin','Spin move','KeyR'],['step','Step-back / Euro step','KeyF'],['btb','Behind the back','KeyG'],['hesi','Hesitation','KeyX'],['fake','Pump fake','KeyZ'],['oop','Alley-oop','KeyV'],['emote','Celebrate','KeyB'],['screen','Set screen / Take charge (hold)','KeyC'],['iso','Tell teammate: keep it','KeyH'],['timeout','Timeout','KeyT'],['play1','Call play 1','Digit1'],['play2','Call play 2','Digit2'],['play3','Call play 3','Digit3'],['play4','Call play 4','Digit4']];
-const SDEF={warmup:'on',opener:'on',animblend:'on',mapvote:'on',cine:'on',fullscreen:'on',ftgame:'on',dqte:'on',funev:'on',announcer:'on',quality:'auto',rs:100,shadows:'auto',particles:'high',crowd:'auto',fpscap:'off',fps:'off',camera:'first',zoom:100,camh:100,fov:42,fpfov:76,sens:100,mitt:'on',
+const SDEF={warmup:'on',opener:'on',animblend:'on',mapvote:'on',cine:'on',fullscreen:'on',ftgame:'on',dqte:'on',funev:'on',announcer:'on',quality:'auto',rs:150,shadows:'auto',particles:'high',crowd:'auto',fpscap:'off',fps:'off',camera:'first',zoom:100,camh:100,fov:42,fpfov:76,sens:100,mitt:'on',
  meter:'on',feedback:'on',speed:'normal',slowmo:'on',shake:'on',autoswitch:'on',hints:'on',tags:'on',fouls:'on',stamina:'on',
  master:80,sfx:90,crowdvol:70,rumble:'on',diff:'1',len:'1',mode:'1',court:'indoor',mtype:'cpu',team0:1,team1:13,binds:{}};
-const settings=Object.assign({},SDEF,(()=>{try{return JSON.parse(localStorage.getItem('hoopline_v2_set'))||{}}catch(e){return {}}})());
+const LOCAL_SET=(()=>{try{return JSON.parse(localStorage.getItem(SETKEY))||null;}catch(e){return null;}})();
+const CLOUD_SET=(CLOUD&&CLOUD.settings&&typeof CLOUD.settings==='object')?CLOUD.settings:null;
+const BASE_SET=(CLOUD_SET&&(!LOCAL_SET||(CLOUD_SET.savedAt||0)>=(LOCAL_SET.savedAt||0)))?CLOUD_SET:(LOCAL_SET||{});
+const settings=Object.assign({},SDEF,BASE_SET);
+if(!settings.binds||typeof settings.binds!=='object') settings.binds={};
 for(const [k,,d] of ACTIONS) if(!settings.binds[k]) settings.binds[k]=d;
+/* one-time: default every account to a 150% render scale */
+if(settings.vrs!==1){ settings.vrs=1; settings.rs=150; }
 if(settings.v!==3){ settings.v=3; settings.fpfov=76; settings.mitt='on'; }
 if(settings.binds.shoot==='Space') settings.binds.shoot='KeyJ'; if(!settings.binds.vision) settings.binds.vision='Space';
 if(settings.v4!==1){ settings.v4=1; Object.assign(settings.binds,{vision:'ShiftLeft',wheel:'Space',timeout:'KeyT',fake:'KeyZ',play1:'Digit1',play2:'Digit2',play3:'Digit3'}); delete settings.binds.sprint; }
@@ -1702,7 +2118,7 @@ if(!Array.isArray(settings.plays)||settings.plays.length<3) settings.plays=['pnr
 settings.ftgame='off'; settings.dqte='off'; if(settings.v11!==1){ settings.v11=1; settings.warmup='off'; }
 if(settings.v18cam!==1){ settings.v18cam=1; settings.camera='2k'; } if(settings.camera!=='gta') settings.camera='2k'; settings.zoom=70; settings.camh=70;
 settings.v9cam=1; settings.zoom=70; settings.camh=70; if(!settings.binds.cam) settings.binds.cam='KeyN'; if(!settings.binds.wheel) settings.binds.wheel='ControlLeft'; if(!settings.binds.screen) settings.binds.screen='KeyC'; if(!settings.binds.iso) settings.binds.iso='KeyH';
-function saveSettings(){ try{ localStorage.setItem('hoopline_v2_set',JSON.stringify(settings)); }catch(e){} }
+function saveSettings(){ settings.savedAt=Date.now(); try{ localStorage.setItem(SETKEY,JSON.stringify(settings)); }catch(e){} try{ scheduleCloudSave(); }catch(e){} }
 
 /* ================= renderer ================= */
 const canvas=$('#game');
@@ -6361,7 +6777,7 @@ function initAudio(){
     const len=AC.sampleRate*1.6, ir=AC.createBuffer(2,len,AC.sampleRate); for(let c=0;c<2;c++){ const x=ir.getChannelData(c); for(let i=0;i<len;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2); }
     verb=AC.createConvolver(); verb.buffer=ir; verbSend=AC.createGain(); verbSend.gain.value=0.22; verbSend.connect(verb); verb.connect(master);
     setVolumes();
-    const src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true; const lp=AC.createBiquadFilter(); lp.type='bandpass'; lp.frequency.value=520; lp.Q.value=0.4; crowdGain=AC.createGain(); crowdGain.gain.value=0; src.connect(lp); lp.connect(crowdGain); crowdGain.connect(crowdBus); src.start();
+    crowdGain=AC.createGain(); crowdGain.gain.value=0; crowdGain.connect(crowdBus);
   }catch(e){ AC=null; }
 }
 function setVolumes(){ if(!AC) return; master.gain.value=settings.master/100*0.9; sfxBus.gain.value=settings.sfx/100; crowdBus.gain.value=settings.crowdvol/100; if(verbSend) verbSend.gain.value=(G.court==='indoor'||stage.on)?0.24:0.08; }
@@ -6798,18 +7214,13 @@ function knownAdd(list){ let ch=0; for(const p of list||[]){ if(!p||!p.fid||p.fi
   if(ch&&performance.now()-_knownT>3000){ _knownT=performance.now(); try{ persist(); }catch(e){} } }
 /* CPU rivals so the board is never empty (always labelled CPU) */
 /* CPU rivals removed: the leaderboard is real players only */
-function lbRows(){ const me=myProfile(); const rows=[{me:1,name:me.name,rp:me.rp|0,lvl:me.lvl|0,prof:me}];
-  const seen=new Set([SAVE.fid]); for(const p of partyList()) if(p&&p.fid&&!seen.has(p.fid)){ seen.add(p.fid); rows.push({real:1,name:p.name,rp:p.rp|0,lvl:p.lvl|0,prof:p,party:1}); }
-  for(const [fid,e] of Object.entries(SAVE.reg)) if(!seen.has(fid)&&((e.rw|0)+(e.rl|0)>0||(e.rp|0)>0)){ seen.add(fid); rows.push({real:1,fid,name:e.n,rp:e.rp|0,lvl:e.lvl|0,reg:e}); }
-  for(const [fid,k] of Object.entries(SAVE.known)) if(!seen.has(fid)&&(k.rp|0)>0){ seen.add(fid); rows.push({real:1,name:k.name,rp:k.rp|0,lvl:k.lvl|0,prof:k.prof}); }
-  rows.sort((a,b)=>b.rp-a.rp||(b.me|0)-(a.me|0)); rows.forEach((r,i)=>r.pos=i+1); return rows.filter(r=>r.pos<=150||r.me); }
 function lbProf(r){ if(r.me) return myProfile(); if(r.reg){ const e=r.reg; return {...myProfile(),name:e.n,num:e.num,skin:e.skin,arch:e.arch,h:e.h,hs:'default',lvl:e.lvl,rp:e.rp,jc:e.jc,eq:{...DEF_EQ,...(e.eq||{})},cc:null,moves:[],attr:null}; } if(r.cpu){ const c=r.prof, b={...myProfile(),name:c.name,num:c.num,skin:c.skin,arch:c.arch,h:c.h,hs:'default',lvl:c.lvl,rp:c.rp,cc:null}; const eq={...DEF_EQ}; try{ for(const k of ['jersey','shoes','hair']) if(k in DEF_EQ){ const L=ITEMS.filter(it=>it.cat===eqCat(k)).map(it=>it.id); if(L.length) eq[k]=L[igHash(c.name+k)%L.length]; } }catch(e){} b.eq=eq; b.jc=['#ffffff','#111111','#e23b3b','#2a62ff','#ffd23d','#1db954'][igHash(c.name)%6]; return b; } return r.prof; }
-function renderRanks(){ const host=$('#lbBody'); if(!host) return; const rows=lbRows(), meRow=rows.find(r=>r.me); const vis=rows;
+function renderRanks(){ const host=$('#lbBody'); if(!host) return; refreshBoard(); const rows=lbRows(), meRow=rows.find(r=>r.me); const vis=rows;
   const badge=(rp,s)=>rankSvg(rp,s); const R=rankOf(meRow.rp);
   host.innerHTML=`<div class="card lb-card"><div class="lb-h"><div><div class="pt-k">SEASON 1</div><div class="pt-t">LEADERBOARD</div></div><div class="lb-f"><span class="lb-cnt">${rows.length} RANKED PLAYERS</span></div></div>
     <div class="lb-me">${badge(meRow.rp,44)}<div><b>#${meRow.pos} · ${meRow.name}</b><small style="color:${RANK_T[R.tier][1]}">${R.full} · ${meRow.rp} RP</small></div></div>
     <div class="lb-list">${vis.map(r=>{ const K=rankOf(r.rp); return `<div class="lb-row${r.me?' me':''}${r.pos<=3?' top':''}"><span class="lb-pos">${r.pos}</span>${badge(r.rp,26)}<span class="lb-n"><b>${r.name}</b><small>${r.me?'YOU':r.party?'IN YOUR PARTY':isFriend(r.fid||'')?'FRIEND':'PLAYER'} · LV ${r.lvl||1}</small></span><span class="lb-rp"><b style="color:${RANK_T[K.tier][1]}">${K.full}</b><small>${r.rp} RP</small></span></div>`; }).join('')}</div>
-    <div class="lb-note">Top 150 real players. There are no bots here: rankings spread between players every time you party up, play online or check on friends, so the board fills in as people play.</div></div>`;
+    <div class="lb-note">Top 100 ranked players, stored on the NBA4K account database. Your rank updates after each ranked game. Turn off Leaderboard in ACCOUNT settings to hide yourself.</div></div>`;
 
   const mr=host.querySelector('.lb-row.me'); if(mr) setTimeout(()=>mr.scrollIntoView({block:'center'}),30); }
 /* podium blocks */
@@ -7071,8 +7482,9 @@ function rankedResult(win,margin,myPts){ const K=SAVE.rk, rp0=K.rp, k=rankK(); l
   if(win){ K.w++; K.streak=K.streak>0?K.streak+1:1; d=Math.round(18+Math.min(6,margin/3)+(K.streak>=3?4:K.streak>=2?2:0)-k*10); d=Math.max(6,d); }
   else { K.l++; K.streak=K.streak<0?K.streak-1:-1; d=-Math.round(22+k*28+(K.streak<=-3?4:0)-(margin<=3?4:0)); if(rp0<300) d=Math.round(d*0.6); }
   K.rp=Math.max(0,rp0+d); K.peak=Math.max(K.peak||0,K.rp);
-  const xp=(win?400:160)+myPts*6; const lv0=K.lvl, xp0=K.xp; K.xp+=xp; while(K.xp>=rankLvlXP()){ K.xp-=rankLvlXP(); K.lvl++; SAVE.coins+=250; }
+  const xp=(win?400:160)+myPts*6; const lv0=K.lvl, xp0=K.xp; K.xp+=xp; while(K.xp>=rankLvlXP()){ K.xp-=rankLvlXP(); K.lvl++; }
   K.hist=(K.hist||[]).concat([{w:win?1:0,d,t:Date.now()}]).slice(-20); persist(); renderTop();
+  walletCall('rank_report',{p_win:!!win,p_delta:d,p_xp:xp},true);
   return {rp0,rp1:K.rp,d,xp,lv0,xp0,lv1:K.lvl,xp1:K.xp}; }
 function showRankAnim(r){ let d=$('#rkAnim'); if(!d){ d=document.createElement('div'); d.id='rkAnim'; document.body.appendChild(d); }
   const R0=rankOf(r.rp0); d.innerHTML=`<div class="rka"><div class="rka-k">RANKED RESULT</div><div class="rka-badge" id="rkaB">${rankSvg(r.rp0,150,true)}</div><div class="rka-name" id="rkaN" style="color:${RANK_T[R0.tier][1]}">${R0.full}</div><div class="rka-msg" id="rkaM"></div>
@@ -7130,7 +7542,7 @@ function frRequestId(code){ code=String(code||'').replace(/[^A-Z0-9]/gi,'').toUp
   frSend(code,{t:'freq'},d=>{ if(!d){ st.textContent='Request saved. They\'ll get it next time you are both online.'; return; } if(d.t==='facc'){ frAdd(code,d.name,d.lvl); st.textContent='You are now friends with '+String(d.name||'').toUpperCase()+'.'; } else st.textContent='Request sent to '+(SAVE.reg[code]?SAVE.reg[code].n:'#'+code)+'.'; $('#frAdd').value=''; frRender(); }); }
 function frRemove(id){ const f=SAVE.friends.find(f=>f.id===id); if(!f||!confirmInline(id)) return; SAVE.friends=SAVE.friends.filter(f=>f.id!==id); persist(); frSend(id,{t:'fdel'}); frRender(); }
 const _confirmT={}; function confirmInline(id){ if(_confirmT[id]&&Date.now()-_confirmT[id]<2500) return true; _confirmT[id]=Date.now(); $('#frStat').textContent='Click remove again to confirm.'; return false; }
-function frPing(f){ if(!f) return; frSend(f.id,{t:'ping',reg:regPack()},d=>{ if(d&&d.reg) regMerge(d.reg); if(d&&d.t==='pong'){ FR.st[f.id]={on:true,party:d.party||'',size:d.size|0,inGame:!!d.inGame,t:Date.now()}; f.name=String(d.name||f.name).slice(0,14).toUpperCase(); f.lvl=d.lvl|0; if(!d.friend) frSend(f.id,{t:'freq'}); } else FR.st[f.id]={on:false,t:Date.now()}; frRender(); },4000); }
+function frPing(f){ if(!f) return; frSend(f.id,{t:'ping',reg:regPack()},d=>{ if(d&&d.reg) regMerge(d.reg); if(d&&d.t==='pong'){ FR.st[f.id]={on:true,party:d.party||'',size:d.size|0,inGame:!!d.inGame,t:Date.now()}; const nm=String(d.name||f.name).slice(0,14).toUpperCase(), lv=d.lvl|0; let ch=false; if(f.name!==nm){ f.name=nm; ch=true; } if((f.lvl|0)!==lv){ f.lvl=lv; ch=true; } if(ch) persist(); if(!d.friend) frSend(f.id,{t:'freq'}); } else FR.st[f.id]={on:false,t:Date.now()}; frRender(); },4000); }
 function frRefresh(){ if(!FR.ready) return; SAVE.friends.slice(0,40).forEach((f,i)=>setTimeout(()=>frPing(f),i*180)); for(const id of SAVE.fout.slice(0,10)) frSend(id,{t:'freq',reg:regPack()},d=>{ if(d&&d.t==='facc') frAdd(id,d.name,d.lvl); }); }
 setInterval(()=>{ if(FR.ready&&(!G.running||G.role==='attract')) frRefresh(); },30000);
 async function frInvite(id){ sfx('uib'); const ok=await ensureLeaderPeer(); if(!ok||!net.code){ $('#frStat').textContent='Could not create a party.'; return; } frSend(id,{t:'inv',code:net.code},d=>{ $('#frStat').textContent=d?'Invite sent.':'They seem to be offline.'; }); renderParty(); }
@@ -7188,13 +7600,14 @@ async function nameHold(n){ try{ await loadPeerJS(); }catch(e){ return 'offline'
   pr.on('open',()=>{ if(NM.peer&&NM.peer!==pr){ try{ NM.peer.destroy(); }catch(_){} } NM.peer=pr; NM.held=nameKey(n); pr.on('connection',c=>{ c.on('data',d=>{ if(d&&d.t==='whois') safeSend(c,{t:'iam',fid:SAVE.fid,name:SAVE.prof.name,reg:{[SAVE.fid]:regMe()}}); }); }); fin('ok'); });
   pr.on('error',e=>{ if(e.type==='unavailable-id'){ try{ pr.destroy(); }catch(_){} fin('taken'); } else { try{ pr.destroy(); }catch(_){} fin('offline'); } }); setTimeout(()=>fin('offline'),6000); }); }
 function nameLookup(n){ return new Promise(res=>{ if(!FR.peer||!FR.ready){ res(null); return; } let done=false; const fin=v=>{ if(done) return; done=true; res(v); try{ c.close(); }catch(_){} }; const c=FR.peer.connect(NID(n),{reliable:true,serialization:'json'}); c.on('open',()=>safeSend(c,{t:'whois'})); c.on('data',d=>{ if(d&&d.t==='iam'){ regMerge(d.reg); fin({fid:String(d.fid||'').toUpperCase(),name:String(d.name||'').toUpperCase()}); } }); c.on('error',()=>fin(null)); setTimeout(()=>fin(null),4500); }); }
-async function setName(raw,stEl){ const n=String(raw||'').toUpperCase().replace(/[^A-Z0-9 ._-]/g,'').trim().slice(0,14); const say=(t,ok)=>{ if(stEl){ stEl.textContent=t; stEl.style.color=ok?'#3dffa8':'#ff6b7a'; } };
-  if(n===SAVE.prof.name) return say('That’s already your name.',true); if(n.length<3) return say('Names need at least 3 letters or numbers.');
-  const left=(SAVE.nameT||0)+NAME_CD-Date.now(); if(SAVE.nameT&&left>0){ const h=Math.ceil(left/36e5); return say(`You can change your name again in ${h>24?Math.ceil(h/24)+' days':h+' hours'}.`); }
-  const loc=nameTakenLocal(n); if(loc) return say(`${loc} is already taken.`);
-  say('Checking if it’s free…',true); const r=await nameHold(n); if(r==='taken') return say(`${n} is already taken by someone online.`);
-  SAVE.prof.name=n; SAVE.nameT=Date.now(); persist(); profChanged(); renderTop&&renderTop(); say(`You’re now ${n}. Next change in 3 days.`,true); }
-function nameBoot(){ if(!SAVE.prof.name||SAVE.prof.name==='PLAYER'){ SAVE.prof.name='PLAYER'+SAVE.fid.slice(0,4); persist(); } setTimeout(()=>nameHold(SAVE.prof.name).then(r=>{ if(r==='taken'&&!SAVE.nameT){ /* someone already uses this legacy name: tag yours so it's unique */ SAVE.prof.name=(SAVE.prof.name.slice(0,9)+SAVE.fid.slice(0,4)).slice(0,14); persist(); nameHold(SAVE.prof.name); } }),4000); }
+async function setName(raw,stEl){ const say=(t,ok)=>{ if(stEl){ stEl.textContent=t; stEl.style.color=ok?'#3dffa8':'#ff6b7a'; } };
+  const n=String(raw||'').replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,16);
+  if(n.length<3) return say('Names need at least 3 characters.');
+  if(n===SAVE.prof.name) return say('That’s already your name.',true);
+  say('Saving…',true);
+  try{ await NBA4K_ACCOUNT.setDisplayName(n); SAVE.prof.name=n; SAVE.nameT=Date.now(); persist(); profChanged(); renderTop&&renderTop(); say(`You’re now ${n}. You can change it again in 3 days.`,true); }
+  catch(e){ say(e.message||'Could not save the name.'); } }
+function nameBoot(){ if(!SAVE.prof.name) SAVE.prof.name=ACCT.name; setTimeout(()=>{ nameHold(SAVE.prof.name).catch(()=>{}); },4000); }
 
 /* ================= PARTY CHAT ================= */
 function chatPush(n,m){ FR.chat.push({n:String(n).slice(0,14),m:String(m).slice(0,120)}); FR.chat=FR.chat.slice(-30); const el=$('#pChatLog'); if(el){ el.innerHTML=FR.chat.slice(-6).map(c=>`<div><b>${c.n.replace(/[<>&]/g,'')}</b> ${c.m.replace(/[<>&]/g,'')}</div>`).join(''); el.scrollTop=1e9; } }
@@ -7245,7 +7658,7 @@ const ZONE_CAM={head:[1.88,1.74,3.05],face:[1.68,1.62,2.35],chest:[1.46,1.36,2.0
 function renderLocker(){
   const shop=lockMode==='shop'; document.body.classList.toggle('shopmode',shop);
   if(shop&&lockCat==='wheel') lockCat='hair'; { const li=$('#lockInfo'); if(li) li.style.display=''; }
-  $('#lockCats').innerHTML=`<div class="lbl">${shop?'SHOP · BUY NEW GEAR':'LOCKER · YOUR GEAR'}</div>`+(shop?CATS:[...CATS,WHEEL_CAT]).map(([k,n,ic])=>{ if(k==='wheel') return `<button class="cat${k===lockCat?' on':''}" data-c="wheel"><span class="ci"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span><b>${n}</b><em>CUSTOMIZE · HOLD B</em></span></button>`; const all=ITEMS.filter(i=>i.cat===k), ow=all.filter(i=>SAVE.owned.includes(i.id)||i.id===NONE_ID[k]).length; return `<button class="cat${k===lockCat?' on':''}" data-c="${k}"><span class="ci"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span><b>${n}</b><em>${shop?(all.length-ow)+' TO BUY':k==='fun'?funList().length+' / 3 EQUIPPED':(ITEM[SAVE.eq[k]]||{n:'—'}).n}</em></span></button>`; }).join('');
+  $('#lockCats').innerHTML=`<div class="lbl">${shop?'SHOP · BUY NEW GEAR':'LOCKER · YOUR GEAR'}</div>`+(shop?CATS:[...CATS,WHEEL_CAT]).map(([k,n,ic])=>{ if(k==='wheel') return `<button class="cat${k===lockCat?' on':''}" data-c="wheel"><span class="ci"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span><b>${n}</b><em>CUSTOMIZE · HOLD B</em></span></button>`; const all=ITEMS.filter(i=>i.cat===k), ow=all.filter(i=>SAVE.owned.includes(i.id)||i.id===NONE_ID[k]).length, un=unseenIn(k); return `<button class="cat${k===lockCat?' on':''}" data-c="${k}"><span class="ci"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span><b>${n}</b><em>${shop?(all.length-ow)+' TO BUY':k==='fun'?funList().length+' / 3 EQUIPPED':(ITEM[SAVE.eq[k]]||{n:'—'}).n}</em></span>${un?`<i class="cnd">${un>9?'9+':un}</i>`:''}</button>`; }).join('');
   if(lockCat==='wheel'){ $('#lockColors').style.display=''; return renderWheelEdit(); }
   const allC=ITEMS.filter(i=>i.cat===lockCat); const items=(shop?allC.filter(i=>!SAVE.owned.includes(i.id)&&i.id!==NONE_ID[lockCat]).sort((a,b)=>RAR[a.r].p-RAR[b.r].p):allC.filter(i=>SAVE.owned.includes(i.id)||i.id===NONE_ID[lockCat]).sort((a,b)=>(b.id===NONE_ID[lockCat])-(a.id===NONE_ID[lockCat])));
   if(shop&&(!lockSel||!items.some(i=>i.id===lockSel))&&items.length){ lockSel=items[0].id; stage.preview={cat:lockCat,id:lockSel}; stageRefresh(); }
@@ -7253,6 +7666,8 @@ function renderLocker(){
   $('#igrid').innerHTML=(!items.length?`<div class="lk-empty">${shop?'You own everything in this category.':'Nothing here yet.'}</div>`:'')+items.map(it=>{ const R=RAR[it.r], own=SAVE.owned.includes(it.id), eqd=MULTI[it.cat]?slotList(it.cat).includes(it.id):SAVE.eq[it.cat]===it.id;
     return `<button class="item ${it.r}${lockSel===it.id?' sel':''}" data-id="${it.id}" style="--rc:${R.c}"><div class="th ic">${itemIcon(it)}</div><b>${it.n}</b><span class="rr">${R.n}</span>${eqd?'<span class="pr eq">EQUIPPED</span>':own?'<span class="pr">OWNED</span>':it.bp?`<span class="pr" style="color:#ffb36c">PASS T${it.bp}</span>`:`<span class="pr"><span class="coin"></span>${R.p.toLocaleString()}</span>`}</button>`; }).join('');
   lockInfo(); renderLockColors();
+  /* viewing a category in the Locker (not the shop) clears that category's red dot */
+  if(!shop) markCatSeen(lockCat);
 }
 const HAIRCOL=['#16100d','#2b1d14','#5a3d22','#8a5a32','#c99a5b','#e8d3a0','#f4f4f4','#9aa3b4','#b5342a','#e86a2a','#ff6bd6','#7b2cff','#2a7bff','#3dffa8'];
 const TINTS=['#16181f','#f4f5f7','#d62839','#ff8a35','#ffc23d','#3dffa8','#2a9d8f','#3d5a80','#2a7bff','#7b2cff','#ff6bd6','#8a6a48'];
@@ -7282,9 +7697,9 @@ function lockInfo(){
 $('#lockCats').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(!b) return; lockCat=b.dataset.c; lockSel=null; stage.preview=null; stageRefresh(); sfx('ui'); renderLocker(); });
 $('#lockColors').addEventListener('click',e=>{ if(lockCat==='wheel') weHandle(e); });
 $('#igrid').addEventListener('click',e=>{ if(weHandle(e)) return; const b=e.target.closest('.item'); if(!b) return; lockSel=b.dataset.id; lockFocus=lockSel; stage.preview={cat:lockCat,id:lockSel}; stageRefresh(); sfx('ui'); renderLocker(); if(['green','dunk','celeb','trail'].includes(lockCat)) previewFx(); });
-$('#btnBuy').addEventListener('click',()=>{ const it=ITEM[lockSel||SAVE.eq[lockCat]]; const own=SAVE.owned.includes(it.id);
-  if(!own){ if(it.bp) return; const p=RAR[it.r].p; if(SAVE.coins<p) return; SAVE.coins-=p; SAVE.owned.push(it.id); sfx('buy'); toastMenu('BOUGHT & EQUIPPED',it.n,RAR[it.r].c); if(lockMode==='shop') lockSel=null; }
-  if(MULTI[it.cat]){ const mx=MULTI[it.cat][0].length; if(it.id===MULTI[it.cat][1]) setSlots(it.cat,[]); else { const L=slotList(it.cat); if(own&&L.includes(it.id)) setSlots(it.cat,L.filter(x=>x!==it.id)); else { L.push(it.id); setSlots(it.cat,L.slice(-mx)); } } lockFocus=it.id; } else SAVE.eq[it.cat]=it.id; persist(); renderTop(); stage.preview=null; stageRefresh(); renderLocker(); sendProfileUpdate(); if(own) sfx('ui'); });
+function btnBuyEquip(it,own){
+  if(MULTI[it.cat]){ const mx=MULTI[it.cat][0].length; if(it.id===MULTI[it.cat][1]) setSlots(it.cat,[]); else { const L=slotList(it.cat); if(own&&L.includes(it.id)) setSlots(it.cat,L.filter(x=>x!==it.id)); else { L.push(it.id); setSlots(it.cat,L.slice(-mx)); } } lockFocus=it.id; } else SAVE.eq[it.cat]=it.id; persist(); renderTop(); stage.preview=null; stageRefresh(); renderLocker(); sendProfileUpdate(); if(own) sfx('ui'); }
+$('#btnBuy').addEventListener('click',()=>{ const it=ITEM[lockSel||SAVE.eq[lockCat]]; const own=SAVE.owned.includes(it.id); if(own){ btnBuyEquip(it,true); return; } if(it.bp) return; walletCall('wallet_buy_item',{p_item:it.id}).then(r=>{ if(!r||!r.ok) return; sfx('buy'); toastMenu('BOUGHT & EQUIPPED',it.n,RAR[it.r].c); if(lockMode==='shop') lockSel=null; btnBuyEquip(it,false); }); });
 function slotList(cat,eq){ const M=MULTI[cat]; eq=eq||SAVE.eq; return M[0].map(k=>eq[k]).filter(x=>x&&x!==M[1]&&ITEM[x]); }
 function setSlots(cat,L){ const M=MULTI[cat]; L=L.filter((x,i)=>x&&x!==M[1]&&L.indexOf(x)===i).slice(0,M[0].length); M[0].forEach((k,i)=>SAVE.eq[k]=L[i]||M[1]); }
 function funList(){ return slotList('fun'); }
@@ -7499,15 +7914,19 @@ if(SAVE.daily&&Array.isArray(SAVE.daily.list)&&SAVE.daily.list.some(c=>c.id==='q
 const CHAL_POOL=[['steal','Get 3 steals',3],['block','Block 2 shots',2],['green','Hit 3 greens',3],['dunk','Throw down 2 dunks',2],['ankle','Break someone\'s ankles',1],['ftm','Make 4 free throws',4],['win','Win a game',1],['super','Go Superstar once',1],['three','Hit 4 threes',4],['assist','Get 3 assists',3]];
 function dayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function ensureDaily(){ if(SAVE.daily&&SAVE.daily.day===dayKey()) return; let seed=dayKey().split('-').reduce((a,b)=>a*31+(+b),7); const pool=CHAL_POOL.slice(), list=[]; for(let i=0;i<3;i++){ seed=(seed*9301+49297)%233280; const k=seed%pool.length; const c=pool.splice(k,1)[0]; list.push({id:c[0],n:c[1],goal:c[2],prog:0,done:false}); } SAVE.daily={day:dayKey(),list}; persist(); }
-function chal(id,n){ ensureDaily(); if(G.role==='attract') return; for(const c of SAVE.daily.list){ if(c.id!==id||c.done) continue; c.prog=Math.min(c.goal,c.prog+n); if(c.prog>=c.goal){ c.done=true; SAVE.coins+=500; SAVE.bp.xp+=400; SAVE.sp+=2; SAVE.newSP=1; toast('CHALLENGE COMPLETE',{size:'sm',tc:'#3dffa8',sub:c.n.toUpperCase()+' · +2 SKILL POINTS · +500 COINS'}); sfx('buy'); } } persist(); renderChal(); }
+function chal(id,n){ ensureDaily(); if(G.role==='attract') return; for(const c of SAVE.daily.list){ if(c.id!==id||c.done) continue; c.prog=Math.min(c.goal,c.prog+n); if(c.prog>=c.goal){ c.done=true; walletCall('wallet_claim_challenge',{},false); SAVE.newSP=1; toast('CHALLENGE COMPLETE',{size:'sm',tc:'#3dffa8',sub:c.n.toUpperCase()+' · +2 SKILL POINTS · +500 COINS'}); sfx('buy'); } } persist(); renderChal(); }
 function chalFeed(t){ if(!t) return; t=String(t); if(t==='STEAL'||t==='INTERCEPTION'||t==='PICKED OFF') chal('steal',1); if(t==='BLOCK'||t==='PERFECT BLOCK') chal('block',1); if(t.startsWith('GREEN')) chal('green',1); if(['SLAM','POSTERIZED','ALLEY-OOP'].includes(t)) chal('dunk',1); if(t==='ANKLE BREAKER') chal('ankle',1); if(t==='ASSIST') chal('assist',1); if(t.includes('SPLASH')) chal('three',1); }
 function renderChal(){ const el=$('#chalCard'); if(!el) return; ensureDaily(); el.innerHTML='<div class="ch-h"><span>DAILY CHALLENGES</span><em>+2 SKILL PTS · +500 EACH</em></div>'+SAVE.daily.list.map(c=>`<div class="ch-r${c.done?' done':''}"><b>${c.n}</b><div class="ch-b"><i style="width:${c.prog/c.goal*100}%"></i></div><span>${c.done?'✓':c.prog+'/'+c.goal}</span></div>`).join(''); }
-/* red notification dots on the nav */
-function notifTick(){ const tabs=document.querySelectorAll('.tabs button[data-tab]'); if(!tabs.length) return; SAVE.seenItems=SAVE.seenItems||null; if(!SAVE.seenItems){ SAVE.seenItems=SAVE.owned.slice(); }
-  const newItems=SAVE.owned.filter(id=>!SAVE.seenItems.includes(id)).length, canBuy=ATTRS.some(([k])=>SAVE.sp>=attrCost(SAVE.attr[k]|0)), hl=(SAVE.hl||[]).filter(h=>!h.seen).length, ch=SAVE.daily&&SAVE.daily.list?SAVE.daily.list.filter(c=>c.done&&!c.seen).length:0;
+/* red notification dots on the nav + inside the locker categories */
+function seenArr(){ if(!Array.isArray(SAVE.seenItems)) SAVE.seenItems=SAVE.owned.slice(); return SAVE.seenItems; }
+function unseenIn(cat){ const seen=seenArr(); return SAVE.owned.filter(id=>!seen.includes(id)&&ITEM[id]&&ITEM[id].cat===cat).length; }
+function unseenTotal(){ const seen=seenArr(); return SAVE.owned.filter(id=>!seen.includes(id)).length; }
+function markCatSeen(cat){ const seen=seenArr(); let ch=false; for(const id of SAVE.owned){ const it=ITEM[id]; if(it&&it.cat===cat&&!seen.includes(id)){ seen.push(id); ch=true; } } if(ch){ persist(); notifTick(); } }
+function notifTick(){ const tabs=document.querySelectorAll('.tabs button[data-tab]'); if(!tabs.length) return;
+  const newItems=unseenTotal(), canBuy=ATTRS.some(([k])=>SAVE.sp>=attrCost(SAVE.attr[k]|0)), hl=(SAVE.hl||[]).filter(h=>!h.seen).length, ch=SAVE.daily&&SAVE.daily.list?SAVE.daily.list.filter(c=>c.done&&!c.seen).length:0;
   const want={locker:newItems,player:(canBuy&&SAVE.newSP?1:0)+hl,play:ch,pass:typeof bpClaimable==='function'?bpClaimable():0};
   tabs.forEach(b=>{ const n=want[b.dataset.tab]|0; let d=b.querySelector('.nd'); if(n&&!d){ d=document.createElement('i'); d.className='nd'; b.appendChild(d); } if(d){ d.style.display=n?'block':'none'; d.textContent=n>9?'9+':n; } }); }
-function notifSeen(tab){ if(tab==='locker'){ SAVE.seenItems=SAVE.owned.slice(); } if(tab==='player'){ SAVE.newSP=0; } if(tab==='play'&&SAVE.daily&&SAVE.daily.list) SAVE.daily.list.forEach(c=>{ if(c.done) c.seen=1; }); persist(); notifTick(); }
+function notifSeen(tab){ if(tab==='player'){ SAVE.newSP=0; } if(tab==='play'&&SAVE.daily&&SAVE.daily.list) SAVE.daily.list.forEach(c=>{ if(c.done) c.seen=1; }); persist(); notifTick(); }
 setInterval(()=>{ try{ if(!(G.running&&G.role!=='attract')) notifTick(); }catch(e){} },1200);
 /* battle pass + levels */
 const BP_TIERS=50, BP_XP=800;
@@ -7518,9 +7937,8 @@ function bpReward(t,prem){ const ex=ITEMS.find(i=>i.bp===t);
 function rwHtml(r){ if(r.k==='coins') return `<div class="sw ic">${ICONS.coins()}</div><b>${r.v.toLocaleString()} COINS</b><em>CURRENCY</em>`;
   if(r.k==='sp') return `<div class="sw ic">${ICONS.sp(r.v)}</div><b>SKILL POINT${r.v>1?'S':''}</b><em>MY PLAYER</em>`;
   const it=ITEM[r.id], Rr=RAR[it.r]; return `<div class="sw ic">${itemIcon(it)}</div><b>${it.n}</b><em style="--rc:${Rr.c}">${it.bp?'EXCLUSIVE · ':''}${it.cat.toUpperCase()}</em>`; }
-function bpClaim(t,prem){ const key=(prem?'p':'f')+t; if(SAVE.bp.claimed.includes(key)||t>bpTier()||(prem&&!SAVE.bp.prem)) return; const r=bpReward(t,prem); SAVE.bp.claimed.push(key);
-  if(r.k==='coins') SAVE.coins+=r.v; else if(r.k==='sp') SAVE.sp+=r.v; else if(!SAVE.owned.includes(r.id)) SAVE.owned.push(r.id); else SAVE.coins+=300;
-  persist(); renderTop(); sfx('buy'); toastMenu('TIER '+t+' CLAIMED',r.k==='item'?ITEM[r.id].n:r.k==='sp'?'+'+r.v+' SKILL POINTS':'+'+r.v+' COINS','#3dffa8'); renderPass(); }
+function bpClaim(t,prem){ const key=(prem?'p':'f')+t; if(SAVE.bp.claimed.includes(key)||t>bpTier()||(prem&&!SAVE.bp.prem)) return; const r=bpReward(t,prem); const dup=r.k==='item'&&SAVE.owned.includes(r.id);
+  walletCall('wallet_claim_pass',{p_tier:t,p_premium:!!prem}).then(res=>{ if(!res||!res.ok) return; sfx('buy'); toastMenu('TIER '+t+' CLAIMED',r.k==='item'&&!dup?ITEM[r.id].n:r.k==='sp'?'+'+r.v+' SKILL POINTS':'+'+(r.k==='item'?300:r.v)+' COINS','#3dffa8'); }); }
 function renderPass(){ const t=bpTier(); setText($('#bpTier'),String(t)); const into=SAVE.bp.xp%BP_XP; $('#bpBar').style.width=(t>=BP_TIERS?100:into/BP_XP*100)+'%'; setText($('#bpXp'),t>=BP_TIERS?'MAXED':`${into} / ${BP_XP} XP`);
   const pb=$('#bpPrem'); pb.textContent=SAVE.bp.prem?'PREMIUM ACTIVE':'UNLOCK PREMIUM · 4,000'; pb.disabled=SAVE.bp.prem; pb.style.opacity=SAVE.bp.prem?.6:1;
   let h=''; for(let i=1;i<=BP_TIERS;i++){ const reached=i<=t; const cell=prem=>{ const key=(prem?'p':'f')+i, done=SAVE.bp.claimed.includes(key), can=reached&&!done&&(!prem||SAVE.bp.prem); return `<div class="rw${prem?' prem':''}${!reached?' lock':''}${prem&&!SAVE.bp.prem?' lockp':''}${can?' claim':''}${done?' done':''}" data-t="${i}" data-p="${prem?1:0}">${rwHtml(bpReward(i,prem))}</div>`; };
@@ -7529,7 +7947,7 @@ function renderPass(){ const t=bpTier(); setText($('#bpTier'),String(t)); const 
   setText($('#bplN'),String(SAVE.level)); $('#bplBar').style.width=((SAVE.xp%1000)/10)+'%'; setText($('#bplTxt'),`${SAVE.xp%1000} / 1000 XP to level ${SAVE.level+1} · each level gives 2 skill points and 300 coins`); }
 $('#bpScroll').addEventListener('click',e=>{ const c=e.target.closest('.rw.claim'); if(!c) return; bpClaim(+c.dataset.t,c.dataset.p==='1'); });
 $('#bpScroll').addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.currentTarget.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
-$('#bpPrem').addEventListener('click',()=>{ if(SAVE.bp.prem) return; if(SAVE.coins<4000){ toastMenu('NOT ENOUGH COINS',`NEED ${(4000-SAVE.coins).toLocaleString()} MORE`,'#ff4d5e'); return; } SAVE.coins-=4000; SAVE.bp.prem=true; persist(); renderTop(); sfx('buy'); toastMenu('PREMIUM UNLOCKED','HARDWOOD LEGENDS','#ffb36c'); renderPass(); });
+$('#bpPrem').addEventListener('click',()=>{ if(SAVE.bp.prem) return; if(SAVE.coins<4000){ toastMenu('NOT ENOUGH COINS',`NEED ${(4000-SAVE.coins).toLocaleString()} MORE`,'#ff4d5e'); return; } walletCall('wallet_buy_premium',{}).then(r=>{ if(!r||!r.ok) return; sfx('buy'); toastMenu('PREMIUM UNLOCKED','HARDWOOD LEGENDS','#ffb36c'); }); });
 /* my player */
 function renderPlayer(){
   const P=SAVE.prof; $('#mpName').value=P.name; $('#mpNum').value=P.num;
@@ -7546,15 +7964,15 @@ function renderMpSide(){ const host=$('#mpSideBody'); host.onclick=null; $$('#mp
   if(mpTab==='attr'){ const tot=ATTRS.reduce((a,[k])=>a+Math.min(ATTR_MAX,SAVE.attr[k]|0),0);
     host.innerHTML=`<div class="sp-head"><div class="sp-pts"><b>${SAVE.sp}</b><span>SKILL POINTS</span></div><div class="sp-ovr"><small>OVERALL</small><b>${Math.round(tot/(ATTRS.length*ATTR_MAX)*99)}</b></div><button class="btn" id="spReset">RESET</button></div>`+ATTRS.map(([k,n,d])=>{ const pts=SAVE.attr[k]|0, now=pts*10;
       return `<div class="at"><span>${n}</span><div class="t seg">${Array.from({length:ATTR_MAX},(_,i)=>`<s class="${i<pts?'on':''}"></s>`).join('')}</div><b>${now}${pts>ATTR_MAX?`<small class="cb">+${pts-ATTR_MAX}</small>`:''}</b><button data-k="${k}" ${pts>=ATTR_HARD||SAVE.sp<attrCost(pts)?'disabled':''} title="${pts>=ATTR_MAX?'Cap breaker · costs '+attrCost(pts)+' pts':'Costs '+attrCost(pts)+' pts'}">${pts>=ATTR_MAX?'CAP+ '+attrCost(pts):'+'+attrCost(pts)}</button><em>${d}${k==='sht'?' · bigger green window on threes':k==='mid'?' · bigger green window on twos':''}</em></div>`; }).join('')+`<div class="stat" style="margin-top:8px">Everything starts at 0. Each upgrade costs more the higher the stat (1, 1, 2, 2, 3, 3, 4, 5, 6, 8 · 35 to max one). You get 15 points to start, 2 per level, and up to 3 more per game for playing well: winning, scoring 10+, and stacking assists, steals and blocks.</div>`;
-    host.querySelectorAll('.at button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, c=attrCost(SAVE.attr[k]); if(SAVE.attr[k]>=ATTR_HARD||SAVE.sp<c) return; SAVE.attr[k]++; SAVE.sp-=c; sfx('buy'); profChanged(); renderMpSide(); });
-    $('#spReset').onclick=()=>{ let t=0; for(const k in SAVE.attr){ t+=attrSpent(SAVE.attr[k]); SAVE.attr[k]=0; } SAVE.sp+=t; sfx('ui'); profChanged(); renderMpSide(); };
+    host.querySelectorAll('.at button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, c=attrCost(SAVE.attr[k]); if(SAVE.attr[k]>=ATTR_HARD||SAVE.sp<c) return; walletCall('wallet_attr_upgrade',{p_key:k}).then(r=>{ if(!r||!r.ok) return; sfx('buy'); profChanged(); renderMpSide(); }); });
+    $('#spReset').onclick=()=>{ walletCall('wallet_attr_reset',{}).then(r=>{ if(!r||!r.ok) return; sfx('ui'); profChanged(); renderMpSide(); }); };
   } else if(mpTab==='moves'){
     host.innerHTML=`<div class="stat" style="margin-bottom:10px">Signature moves trigger automatically when you do the input in the right situation.</div>`+SIG.map(m=>{ const own=SAVE.moves.includes(m.id), lock=SAVE.level<m.lv;
       return `<div class="mv${own?' own':''}"><div class="ic"><svg viewBox="0 0 24 24"><path d="${m.ic}"/></svg></div><div><b>${m.n}</b><em>${m.d}</em><em style="margin-top:5px">${m.how.map(k=>`<kbd>${k}</kbd>`).join('+ ')}</em></div>${own?'<span class="pr eq" style="color:#3dffa8;font:700 12px var(--disp)">OWNED</span>':lock?`<span style="font:700 12px var(--disp);color:#7c8597">LVL ${m.lv}</span>`:`<button class="btn pri" data-m="${m.id}" ${SAVE.coins<m.cost?'disabled style="opacity:.5"':''}>${m.cost.toLocaleString()}</button>`}</div>`; }).join('');
     host.insertAdjacentHTML('afterbegin',`<div class="wh-eq"><div class="lc-l">YOUR BAG · HOLD CTRL WITH THE BALL · ${Math.min(SAVE.wheel.length,bagSlots())}/${bagSlots()} SLOTS · UPGRADE HANDLE BAG FOR MORE</div>${bagEditor()}<div class="lc-l" style="margin-top:10px">ALL YOUR MOVES · CLICK TO ADD OR REMOVE</div><div class="wh-chips">${Object.keys(MOVE_LIB).filter(ownsMove).map(k=>`<button class="${SAVE.wheel.includes(k)?'on':''}" data-w="${k}">${MOVE_LIB[k].n}</button>`).join('')}</div></div>`);
     bagEditorBind(host);
     host.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const k=b.dataset.w, i=SAVE.wheel.indexOf(k); if(i>=0) SAVE.wheel.splice(i,1); else if(SAVE.wheel.length<bagSlots()) SAVE.wheel.push(k); else { toastMenu('BAG FULL','UPGRADE HANDLE BAG OR REMOVE A MOVE','#ff4d5e'); return; } persist(); sfx('ui'); renderMpSide(); });
-    host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const m=SIG.find(x=>x.id===b.dataset.m); if(SAVE.coins<m.cost) return; SAVE.coins-=m.cost; SAVE.moves.push(m.id); if(MOVE_LIB[m.id]&&SAVE.wheel.length<bagSlots()&&!SAVE.wheel.includes(m.id)) SAVE.wheel.push(m.id); sfx('buy'); toastMenu('MOVE UNLOCKED',m.n,'#ff8a35'); profChanged(); renderTop(); renderMpSide(); });
+    host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const m=SIG.find(x=>x.id===b.dataset.m); if(SAVE.coins<m.cost) return; walletCall('wallet_buy_move',{p_move:m.id}).then(r=>{ if(!r||!r.ok) return; if(MOVE_LIB[m.id]&&SAVE.wheel.length<bagSlots()&&!SAVE.wheel.includes(m.id)) SAVE.wheel.push(m.id); sfx('buy'); toastMenu('MOVE UNLOCKED',m.n,'#ff8a35'); profChanged(); renderMpSide(); }); });
   } else if(mpTab==='hl'){ renderHighlights(host); } else if(mpTab==='emotes'){ host.innerHTML='<div id="mpLC" class="mp-ew"></div><div id="mpIG" class="mp-ew"></div>'; mpEmoteEditor(host); } else { DZ.host=host; renderDesigner(); }
 }
 $('#mpTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; mpTab=b.dataset.v; sfx('ui'); renderMpSide(); });
@@ -7577,6 +7995,7 @@ const SET_DEF={
  GAMEPLAY:[['landmark','Ball landing marker','A ring on the floor where a loose ball or long rebound is going to come down',['on','off'],['ON','OFF']],['movesui','Controls panel','A small panel on the side showing the moves and keys you can use right now (offense or defense)',['on','off'],['ON','OFF']],['warmup','5v5 warmups','Free shootaround plus optional drills before tip-off (Enter to skip)',['on','off'],['ON','OFF']],['opener','Game opener','Shoot for ball in 1v1-3v3, jump ball in 5v5',['on','off'],['ON','OFF']],['mapvote','Map vote online','Everyone votes on 4 random maps before online games',['on','off'],['ON','OFF']],['funev','Fun events','Money balls and surprises',['on','off'],['ON','OFF']],['fullscreen','Fullscreen key lock','Goes fullscreen when you click in so Ctrl+W and other browser shortcuts cannot close the tab',['on','off'],['ON','OFF']],['meter','Shot meter','',['on','off'],['ON','OFF']],['feedback','Shot feedback','Release timing and coverage text',['on','off'],['ON','OFF']],['speed','Game speed','',['normal','fast'],['NORMAL','FAST']],['slowmo','Slow-mo dunks','',['on','off'],['ON','OFF']],['shake','Screen shake','',['on','off'],['ON','OFF']],['mitt','Make it, take it','Half court: the scoring team keeps the ball',['on','off'],['ON','OFF']],['fouls','Fouls & free throws','',['on','off'],['ON','OFF']],['stamina','Stamina','Sprinting tires players out',['on','off'],['ON','OFF']],['hints','Control hints','',['on','off'],['ON','OFF']],['tags','Name tags','',['on','off'],['ON','OFF']]],
  CAMERA:[['camera','Camera style','2K broadcast camera, or a 3rd person camera that sits behind your player',['2k','gta'],['2K','3RD PERSON']],['cine','Cutscenes','Threes, greens, dunks, posterizers, ankle breakers and celebrations (everyone online sees them)',['on','off'],['ON','OFF']]],
  AUDIO:[['announcer','Announcer voice','Calls out big plays',['on','off'],['ON','OFF']],['master','Master volume','',[0,100,1,'%']],['sfx','Effects','',[0,100,1,'%']],['crowdvol','Crowd','',[0,100,1,'%']],['rumble','Controller vibration','',['on','off'],['ON','OFF']]],
+ ACCOUNT:'account',
  PLAYBOOK:'designer',
  CONTROLS:'binds'
 };
@@ -7585,6 +8004,7 @@ function renderSettings(){
   $('#setNav').innerHTML='<div class="lbl">SETTINGS</div>'+Object.keys(SET_DEF).map(k=>`<button class="cat${k===setSec?' on':''}" data-s="${k}"><span><b>${k}</b></span></button>`).join('');
   const d=SET_DEF[setSec]; let h='';
   if(d==='designer'){ renderDesigner(); return; }
+  if(d==='account'){ renderAccount(); return; }
   if(d==='binds'){ h=ACTIONS.map(([k,n])=>`<div class="srow"><div class="l"><b>${n}</b></div><div class="c" style="justify-content:flex-end"><button class="kb${rebinding===k?' wait':''}" data-bind="${k}">${rebinding===k?'PRESS A KEY':keyName(settings.binds[k])}</button></div></div>`).join('')+
     `<div class="srow"><div class="l"><b>Arrow keys</b><em>Arrows also move. Esc/P pauses. Click the game to lock the mouse. Offense: LMB shoot (aim at the rim), RMB pass. Defense: LMB swipe (block in the air), hold RMB hands up.</em></div><div class="c" style="justify-content:flex-end"><button class="btn" id="resetBinds">RESET</button></div></div>`+
     `<div class="srow"><div class="l"><b>Gamepad</b><em>A shoot · X pass · B cross/steal · Y spin · LB step-back · RB alley-oop · LT pump fake · RT sprint · right stick flicks for moves</em></div></div>`; }
@@ -7603,6 +8023,51 @@ function applySetting(k){ saveSettings();
 $('#setNav').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(!b) return; setSec=b.dataset.s; sfx('ui'); renderSettings(); });
 $('#setBody').addEventListener('click',e=>{ const kb=e.target.closest('[data-bind]'); if(kb){ rebinding=kb.dataset.bind; renderSettings(); return; } const b=e.target.closest('.seg button'); if(!b) return; const k=b.parentElement.dataset.k; settings[k]=b.dataset.v; sfx('ui'); applySetting(k); renderSettings(); });
 $('#setBody').addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; settings[k]=+e.target.value; e.target.nextElementSibling.textContent=settings[k]+(SET_DEF[setSec].find(x=>x[0]===k)[3][3]); applySetting(k); });
+/* ===================== ACCOUNT · TOP 100 LEADERBOARD (Supabase) ===================== */
+let ACCT_BOARD=[], boardT=0;
+function refreshBoard(){
+  if(!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.uid()) return;
+  if(Date.now()-boardT<15000) return;
+  boardT=Date.now();
+  NBA4K_ACCOUNT.board().then(rows=>{ ACCT_BOARD=rows; if(curTab==='ranks') renderRanks(); }).catch(()=>{ boardT=0; });
+}
+function regFromBoard(r){ const L=r.look||{}, P=L.prof||{}; return {n:r.name,rp:r.rp|0,rw:r.wins|0,rl:r.losses|0,lvl:r.level|0,num:P.num|0,skin:P.skin|0,arch:P.arch||'slasher',h:P.h||2,jc:P.jc||'#ffffff',eq:L.eq&&typeof L.eq==='object'?L.eq:{}}; }
+/* top 100 ranked players from the database, plus your own live row (always shown) */
+function lbRows(){ const meId=window.NBA4K_ACCOUNT?NBA4K_ACCOUNT.uid():null, me=myProfile(); const rows=[];
+  for(const r of ACCT_BOARD){ if(meId&&r.user_id===meId) continue; rows.push({real:1,name:r.name,rp:r.rp|0,lvl:r.level|0,reg:regFromBoard(r)}); }
+  rows.push({me:1,name:me.name,rp:me.rp|0,lvl:me.lvl|0,prof:me});
+  rows.sort((a,b)=>b.rp-a.rp||(b.me|0)-(a.me|0)); rows.forEach((r,i)=>r.pos=i+1); return rows.filter(r=>r.pos<=100||r.me); }
+
+/* ----- ACCOUNT settings tab ----- */
+function acEsc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderAccount(){
+  const A=NBA4K_ACCOUNT.acct(); if(!A) return;
+  $('#setBody').innerHTML=`<div class="acc-set">
+    <div class="srow"><div class="l"><b>Username</b><em>Your login name. It is permanent and can't be changed.</em></div><div class="c"><span class="acc-tag">@${acEsc(A.username)}</span></div></div>
+    <div class="srow"><div class="l"><b>Display name</b><em>Shown in games and on the leaderboard. You can change it once every 3 days.</em></div><div class="c acc-row"><input id="asName" maxlength="16" value="${acEsc(A.name)}"><button class="btn" id="asNameGo">SAVE</button></div></div>
+    <div class="srow"><div class="l"><b>Leaderboard</b><em>Show your rank on the top 100 board.</em></div><div class="c"><div class="acc-seg" id="asShow"><button type="button" data-v="on" class="${A.show?'on':''}">ON</button><button type="button" data-v="off" class="${A.show?'':'on'}">OFF</button></div></div></div>
+    <div class="srow"><div class="l"><b>Email</b><em>Used for account recovery. Only you can see it.</em></div><div class="c acc-row"><input id="asEmail" type="email" value="${acEsc(A.email)}"><button class="btn" id="asEmailGo">SAVE</button></div></div>
+    <div class="srow"><div class="l"><b>Password</b><em>You can change it once every 24 hours. Needs 6+ characters, a letter and a number.</em></div><div class="c acc-row"><input id="asPw" type="password" placeholder="New password" autocomplete="new-password"><input id="asPw2" type="password" placeholder="Confirm" autocomplete="new-password"><button class="btn" id="asPwGo">UPDATE</button></div></div>
+    <div class="srow"><div class="l"><b>Session</b><em>Log out of this device.</em></div><div class="c"><button class="btn" id="asLogout">LOG OUT</button></div></div>
+    <div class="srow acc-danger"><div class="l"><b>Delete account</b><em>Permanently removes your account, username, rank and saves. This can't be undone.</em></div><div class="c"><button class="btn acc-del" id="asDelOpen">DELETE ACCOUNT</button></div></div>
+    <div class="acc-row acc-hid" id="asDelBox"><input id="asDelIn" placeholder="Type ${acEsc(A.username)} to confirm" autocomplete="off" spellcheck="false"><button class="btn acc-del" id="asDelGo" disabled>DELETE FOREVER</button></div>
+    <div class="acc-msg" id="asMsg" role="status"></div></div>`;
+  const say=(t,c)=>{ const m=$('#asMsg'); m.textContent=t; m.className='acc-msg'+(c?' '+c:''); };
+  const run=async(fn,ok)=>{ try{ await fn(); say(ok,'good'); }catch(e){ say(e.message||'Something went wrong.','err'); } };
+  $('#asNameGo').onclick=()=>{ sfx('ui'); const v=$('#asName').value.trim();
+    if(!/^[A-Za-z0-9 ._-]{3,16}$/.test(v)) return say('Display names are 3–16 characters: letters, numbers, spaces, dots, dashes or underscores.','err');
+    run(async()=>{ await NBA4K_ACCOUNT.setDisplayName(v); SAVE.prof.name=v; SAVE.nameT=Date.now(); persist(); profChanged(); renderTop&&renderTop(); },'Display name saved.'); };
+  document.querySelectorAll('#asShow button').forEach(x=>x.onclick=()=>{ sfx('ui'); run(async()=>{ await NBA4K_ACCOUNT.setShow(x.dataset.v==='on'); document.querySelectorAll('#asShow button').forEach(o=>o.classList.toggle('on',o===x)); },'Leaderboard setting saved.'); });
+  $('#asEmailGo').onclick=()=>{ sfx('ui'); run(()=>NBA4K_ACCOUNT.setEmail($('#asEmail').value),'Email saved.'); };
+  $('#asPwGo').onclick=()=>{ sfx('ui'); const a=$('#asPw').value, c=$('#asPw2').value;
+    if(a!==c) return say('Passwords don’t match.','err');
+    run(async()=>{ await NBA4K_ACCOUNT.changePassword(a); $('#asPw').value=''; $('#asPw2').value=''; },'Password updated. You can change it again in 24 hours.'); };
+  $('#asLogout').onclick=()=>NBA4K_ACCOUNT.logout();
+  $('#asDelOpen').onclick=()=>{ $('#asDelBox').classList.remove('acc-hid'); $('#asDelIn').focus(); };
+  $('#asDelIn').oninput=()=>{ $('#asDelGo').disabled=$('#asDelIn').value.trim().toLowerCase()!==A.username.toLowerCase(); };
+  $('#asDelGo').onclick=()=>{ $('#asDelGo').disabled=true; run(()=>NBA4K_ACCOUNT.deleteAccount(),'Account deleted.'); };
+}
+
 function openOverlaySettings(){ document.body.classList.add('ovset'); renderSettings(); }
 function closeOverlaySettings(){ document.body.classList.remove('ovset'); }
 
@@ -7691,10 +8156,10 @@ function showOver(e){
     const my=st[me]; const coins=(win?350:175)+my.pts*4+my.dnk*10+my.stl*8; const xp=250+(win?150:0)+my.pts*8+(G.feedXP||0);
     if(G.score[G.myTeam]>G.score[1-G.myTeam]) chal('win',1);
     try{ recordCareer(win); }catch(err){ console.warn(err); } try{ hlGameEnd(win); }catch(err){} try{ modeGameEnd(win); }catch(err){}
-    const lv0=SAVE.level; SAVE.xp+=xp; SAVE.coins+=coins; SAVE.bp.xp+=Math.round(xp*1.2); let ups=0; while(SAVE.xp>=SAVE.level*1000){ SAVE.level++; ups++; SAVE.coins+=300; SAVE.sp+=2; }
-    const perfSP=G.ffa?0:Math.min(3,(win?1:0)+((my.pts|0)>=10?1:0)+(((my.ast|0)+(my.stl|0)+(my.blk|0))>=4?1:0)+(win&&G.ranked?1:0)); SAVE.sp+=perfSP; persist(); renderTop();
-    setText($('#rwC'),'+'+(coins+ups*300).toLocaleString()); setText($('#rwX'),'+'+xp+' XP'); setText($('#rwL'),(ups?`LEVEL UP · ${SAVE.level}`:`LEVEL ${SAVE.level}`)+(ups*2+perfSP?` · +${ups*2+perfSP} SKILL PTS`:''));
-    const bar=$('#rwB'); bar.style.width='0%'; setTimeout(()=>bar.style.width=((SAVE.xp%1000)/10)+'%',80);
+    let xpT=SAVE.xp+xp, lvT=SAVE.level, ups=0; while(xpT>=lvT*1000){ lvT++; ups++; }
+    const perfSP=G.ffa?0:Math.min(3,(win?1:0)+((my.pts|0)>=10?1:0)+(((my.ast|0)+(my.stl|0)+(my.blk|0))>=4?1:0)+(win&&G.ranked?1:0)); walletCall('wallet_earn',{p_coins:coins,p_xp:xp,p_sp:perfSP,p_bp_xp:Math.round(xp*1.2)}); persist();
+    setText($('#rwC'),'+'+(coins+ups*300).toLocaleString()); setText($('#rwX'),'+'+xp+' XP'); setText($('#rwL'),(ups?`LEVEL UP · ${lvT}`:`LEVEL ${lvT}`)+(ups*2+perfSP?` · +${ups*2+perfSP} SKILL PTS`:''));
+    const bar=$('#rwB'); bar.style.width='0%'; setTimeout(()=>bar.style.width=((xpT%1000)/10)+'%',80);
     $('#btnAgain').style.display=G.role==='guest'?'none':'';
     if(Array.isArray(e.ps)) e.ps.forEach((x,i)=>{ if(x&&G.players[i]) G.players[i].st=x; });
     try{ startShowcase(e,{win,coins:coins+ups*300,xp,ups,sp:ups*2+perfSP,team:my}); }catch(err){ console.warn('showcase',err); $('#over').classList.add('show'); } sfx(win?'buy':'ui');
@@ -7898,14 +8363,15 @@ function tutMaybe(){ if(SAVE.tutDone) return; const C=SAVE.career||{}; if((C.g|0
 
 /* ===================== HIGHLIGHTS: every big play is saved with a short replay ===================== */
 const HL={buf:[],acc:0,cur:null,pend:[]};
+const HLKEY='nba4k_hlclips:'+ACCT.uid; /* replay frames are big, so they stay in the per-account local cache */
 const HL_TYPES={'GREEN':'GREEN','SLAM':'SLAM','POSTERIZED':'POSTER','ALLEY-OOP':'ALLEY-OOP','SELF OOP':'SELF OOP','ANKLES!':'ANKLES','SWATTED':'BLOCK','REJECTED':'BLOCK','STOLEN':'STEAL','PICKED OFF':'STEAL','OOP DENIED':'OOP DENIED','SCREENED':'SCREEN','AND ONE':'AND-ONE','SWISH':'SWISH','BUZZER BEATER':'BUZZER','GAME WINNER':'GAME WINNER','LOST THE HANDLE':'FUMBLE'};
 function hlGameStart(){ HL.buf=[]; HL.acc=0; HL.pend=[]; HL.cur={d:Date.now(),mode:G.ffa?'FFA':G.full?'5V5':(G.n+'V'+G.n),court:(MAPS.find(m=>m[0]===G.court)||[0,(G.court||'').toUpperCase()])[1],plays:[],meta:G.players.map(p=>[p.info.name,p.team,G.teamDefs[p.team].c,!!(p.info&&p.info.human)])}; }
 function hlTick(dt){ if(!G.running||G.role==='attract'||!HL.cur) return; HL.acc+=dt; if(HL.acc>=0.1){ HL.acc=0; HL.buf.push({t:G.time,p:G.players.map(p=>[Math.round(p.x*20)/20,Math.round(p.z*20)/20,Math.round((p.y||0)*20)/20]),b:[Math.round(ball.x*20)/20,Math.round(ball.y*20)/20,Math.round(ball.z*20)/20]}); if(HL.buf.length>80) HL.buf.shift(); }
   for(let i=HL.pend.length-1;i>=0;i--){ const P=HL.pend[i]; if(G.time>=P.t+1.6){ HL.pend.splice(i,1); P.fr=HL.buf.filter(f=>f.t>=P.t-4&&f.t<=P.t+1.6).map(f=>({p:f.p,b:f.b})); HL.cur.plays.push(P); if(HL.cur.plays.length>40) HL.cur.plays.shift(); } } }
 function hlEvent(text,sub){ if(!HL.cur||!G.running||G.role==='attract'||G.phase==='warmup') return; const ty=HL_TYPES[text]||(String(text).startsWith('COMBO')?null:null); if(!ty) return; if(HL.pend.some(p=>Math.abs(p.t-G.time)<0.6)) return; const me=myPlayer(); const who=String(sub||'').split(' ')[0]; HL.pend.push({t:G.time,ty,text,sub:String(sub||'').slice(0,40),sc:G.score.slice(),q:G.quarter,clk:G.clock,me:!!(me&&String(sub||'').includes(me.info.name)),gi:me?me.gi:-1}); }
 function hlGameEnd(win){ if(!HL.cur) return; for(const P of HL.pend){ P.fr=HL.buf.filter(f=>f.t>=P.t-4).map(f=>({p:f.p,b:f.b})); HL.cur.plays.push(P); } HL.pend=[]; const g=HL.cur; HL.cur=null; g.win=!!win; g.sc=[G.score[G.myTeam],G.score[1-G.myTeam]]; g.myTeam=G.myTeam; if(!g.plays.length) return;
-  SAVE.hl=SAVE.hl||[]; SAVE.hl.unshift({d:g.d,mode:g.mode,court:g.court,win:g.win,sc:g.sc,n:g.plays.length,seen:0}); SAVE.hl=SAVE.hl.slice(0,40); try{ const all=JSON.parse(localStorage.getItem('nba4k_hlclips')||'[]'); all.unshift(g); localStorage.setItem('nba4k_hlclips',JSON.stringify(all.slice(0,6))); }catch(e){ try{ localStorage.setItem('nba4k_hlclips',JSON.stringify([g])); }catch(_){} } persist(); }
-function hlClips(){ try{ return JSON.parse(localStorage.getItem('nba4k_hlclips')||'[]'); }catch(e){ return []; } }
+  SAVE.hl=SAVE.hl||[]; SAVE.hl.unshift({d:g.d,mode:g.mode,court:g.court,win:g.win,sc:g.sc,n:g.plays.length,seen:0}); SAVE.hl=SAVE.hl.slice(0,40); try{ const all=JSON.parse(localStorage.getItem(HLKEY)||'[]'); all.unshift(g); localStorage.setItem(HLKEY,JSON.stringify(all.slice(0,6))); }catch(e){ try{ localStorage.setItem(HLKEY,JSON.stringify([g])); }catch(_){} } persist(); }
+function hlClips(){ try{ return JSON.parse(localStorage.getItem(HLKEY)||'[]'); }catch(e){ return []; } }
 let hlSel=0;
 function renderHighlights(host){ const L=SAVE.hl||[], clips=hlClips(); L.forEach(h=>h.seen=1); persist();
   if(!L.length){ host.innerHTML='<div class="hl-empty"><b>NO HIGHLIGHTS YET</b><span>Greens, dunks, posters, ankle breakers, blocks and steals get saved here automatically after every game.</span></div>'; return; }
@@ -8596,18 +9062,12 @@ setTimeout(()=>{ try{ igBadge(); }catch(e){} },500);
 /* one-time gift: every item, every move, maxed attributes, 5,692 coins */
 // closed the tab / lost connection in the middle of a ranked game: that's a loss
 setTimeout(()=>{ try{ if(SAVE.rankLive&&Date.now()-SAVE.rankLive.t<6*3600e3){ delete SAVE.rankLive; const r=rankedResult(false,12,0); persist(); toast('RANKED LOSS',{size:'md',sub:'YOU LEFT A RANKED GAME · '+r.d+' RP'}); } else if(SAVE.rankLive){ delete SAVE.rankLive; persist(); } }catch(e){} },1800);
-if(SAVE.grantAll5&&!SAVE.grantAll6){ SAVE.grantAll6=true; SAVE.owned=[...new Set([...(SAVE.owned||[]),...ITEMS.map(i=>i.id)])]; persist(); }
-if(SAVE.grantAll4&&!SAVE.grantAll5){ SAVE.grantAll5=true; SAVE.owned=[...new Set([...(SAVE.owned||[]),...ITEMS.map(i=>i.id)])]; persist(); }
-if(SAVE.grantAll3&&!SAVE.grantAll4){ SAVE.grantAll4=true; SAVE.owned=[...new Set([...(SAVE.owned||[]),...ITEMS.map(i=>i.id)])]; persist(); }
-if(SAVE.grantAll1&&SAVE.grantAll2&&!SAVE.grantAll3){ SAVE.grantAll3=true; SAVE.owned=[...new Set([...(SAVE.owned||[]),...ITEMS.map(i=>i.id)])]; persist(); }
-if(SAVE.grantAll1&&!SAVE.grantAll2){ SAVE.grantAll2=true; SAVE.owned=[...new Set([...(SAVE.owned||[]),...ITEMS.map(i=>i.id)])]; SAVE.moves=[...new Set([...(SAVE.moves||[]),...SIG.map(m=>m.id),...Object.keys(MOVE_LIB)])]; persist(); }
-if(!SAVE.grantAll1){ SAVE.grantAll1=true; SAVE.owned=[...new Set([...(SAVE.owned||[]),...ITEMS.map(i=>i.id)])]; SAVE.moves=[...new Set([...(SAVE.moves||[]),...SIG.map(m=>m.id),...Object.keys(MOVE_LIB)])]; SAVE.attr=SAVE.attr||{}; SAVE.coins=5692; persist(); }
 $('#btnStudio').addEventListener('click',openAnimator);
 /* ================= boot ================= */
 syncCustomPlays(); settings.plays=settings.plays.map(id=>(['pnr','iso','horns'].includes(id)||PLAYS[id]?.custom)?id:'pnr'); saveSettings(); QP=qualityPreset(); applyQuality(); FX.setScale();
 setupTouch(); try{ buildFriendsUI(); }catch(e){ console.error('friends',e); } renderTop(); renderParty();
 $('#pChatIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ chatSend(e.target.value); e.target.value=''; } });
-setTimeout(()=>{ try{ frStart(); }catch(e){} },1800); try{ navGroup(); }catch(e){} setTimeout(()=>{ try{ nameBoot(); }catch(e){} },2500);
+setTimeout(()=>{ try{ frStart(); }catch(e){} },1800); try{ navGroup(); }catch(e){} setTimeout(()=>{ try{ nameBoot(); }catch(e){} },2500); setTimeout(()=>{ try{ refreshBoard(); }catch(e){} },2600);
 await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1800))]);
 bootBar.style.width='100%';
 function finishBoot(){ if(finishBoot.done) return; finishBoot.done=true; clearTimeout(window.__bootWD); try{ $('#boot').classList.remove('show'); $('#boot').style.display='none'; $('#top').classList.remove('hide'); }catch(e){} try{ showTab('play'); }catch(e){ console.error(e); } }
