@@ -7723,12 +7723,52 @@ function frData(conn,d){ if(!d||typeof d!=='object') return; const id=String(d.f
     frNote(`<b>${name}</b> invited you to their party`,[['JOIN',()=>frJoinCode(code,id)],['LATER',()=>{}]],12000); sfx('call'); frRender(); return; }
   if(d.t==='joinme'){ safeSend(conn,{t:'joinok',...frMyState()}); return; } }
 function frAdd(id,name,lvl){ SAVE.fout=SAVE.fout.filter(x=>x!==id); FR.reqs=FR.reqs.filter(r=>r.id!==id); if(!isFriend(id)) SAVE.friends.push({id,name,lvl:lvl|0,added:Date.now()}); persist(); frRender(); setTimeout(()=>frPing(SAVE.friends.find(f=>f.id===id)),300); }
-function frAccept(id){ const r=FR.reqs.find(r=>r.id===id); if(!r) return; frAdd(id,r.name,r.lvl); frSend(id,{t:'facc'}); sfx('uib'); }
-function frDecline(id){ FR.reqs=FR.reqs.filter(r=>r.id!==id); frRender(); }
-async function frRequest(raw){ const st=$('#frStat'); const s0=String(raw||'').trim().toUpperCase(); if(!s0){ st.textContent='Type a name or #ID.'; return; }
-  const idLike=s0.replace(/[^A-Z0-9]/g,''); const isId=s0.startsWith('#')||isFriend(idLike)||(SAVE.fout||[]).includes(idLike)||!!SAVE.reg[idLike]; let code=idLike;
-  if(!isId){ const k=nameKey(s0); const hit=Object.entries(SAVE.reg).find(([f,e])=>nameKey(e.n)===k); if(hit) code=hit[0]; else { st.textContent='Looking up '+s0+'\u2026'; const r=await nameLookup(s0); if(r&&r.fid) code=r.fid; else if(idLike.length===6) code=idLike; else { st.textContent='No player called '+s0+' is online right now. Try their #ID.'; return; } } }
-  return frRequestId(code); }
+async function frDbSync(){
+  if(!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.uid()) return;
+  try{
+    const inbox=await mmRpc('friend_request_inbox',{});
+    if(inbox&&inbox.ok&&Array.isArray(inbox.requests)){
+      for(const q of inbox.requests){
+        const id=String(q.sender_fid||'').replace(/[^A-Z0-9]/gi,'').toUpperCase();
+        if(!id||isFriend(id)||FR.reqs.some(x=>x.dbId===q.id||x.id===id)) continue;
+        FR.reqs.push({id,name:q.sender_name||'PLAYER',lvl:q.sender_level|0,dbId:q.id});
+        frNote(`<b>${q.sender_name||'PLAYER'}</b> sent you a friend request`,[['ACCEPT',()=>frAccept(id)],['DECLINE',()=>frDecline(id)] ]);
+      }
+    }
+    const sent=await mmRpc('friend_request_outbox',{});
+    if(sent&&sent.ok&&Array.isArray(sent.accepted)){
+      for(const q of sent.accepted){
+        const id=String(q.receiver_fid||'').replace(/[^A-Z0-9]/gi,'').toUpperCase();
+        if(id&&!isFriend(id)) frAdd(id,q.receiver_name||'PLAYER',q.receiver_level|0);
+        if(id) SAVE.fout=SAVE.fout.filter(x=>x!==id);
+      }
+      persist();
+    }
+    frRender();
+  }catch(e){}
+}
+async function frAccept(id){ const r=FR.reqs.find(r=>r.id===id); if(!r) return;
+  if(r.dbId){ const a=await mmRpc('friend_request_accept',{p_request_id:r.dbId,p_receiver_fid:SAVE.fid,p_receiver_name:frName(),p_receiver_level:SAVE.level}); if(!a||!a.ok){ $('#frStat').textContent=(a&&a.error)||'Could not accept request.'; return; } }
+  frAdd(id,r.name,r.lvl); frSend(id,{t:'facc'}); sfx('uib'); frDbSync(); }
+async function frDecline(id){ const r=FR.reqs.find(r=>r.id===id); if(r&&r.dbId) await mmRpc('friend_request_decline',{p_request_id:r.dbId}); FR.reqs=FR.reqs.filter(r=>r.id!==id); frRender(); }
+async function frRequest(raw){ const st=$('#frStat'); const s0=String(raw||'').trim(); if(!s0){ st.textContent='Type a username or #ID.'; return; }
+  const upper=s0.toUpperCase(), idLike=upper.replace(/[^A-Z0-9]/g,'');
+  const isId=upper.startsWith('#')||isFriend(idLike)||(SAVE.fout||[]).includes(idLike)||!!SAVE.reg[idLike];
+  if(isId){
+    let code=idLike;
+    if(code.length!==6){ const hit=Object.entries(SAVE.reg).find(([f,e])=>nameKey(e.n)===nameKey(s0)); if(hit) code=hit[0]; else { st.textContent='For offline requests, enter their NBA4K account username. #ID works while they are online.'; return; } }
+    return frRequestId(code);
+  }
+  if(!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.uid()){ st.textContent='Log in to send an offline friend request.'; return; }
+  st.textContent='Sending friend request…';
+  const r=await mmRpc('friend_request_send',{p_username:s0,p_sender_fid:SAVE.fid,p_sender_name:frName(),p_sender_level:SAVE.level});
+  if(!r||!r.ok){ st.textContent=(r&&r.error)||'Could not send request. Make sure the friend-request SQL is installed.'; return; }
+  const target=String(r.username||s0).toUpperCase();
+  if(r.status==='already_friends'){ st.textContent='Already friends with '+target+'.'; }
+  else if(r.status==='already_pending'){ st.textContent='Friend request already sent to '+target+'.'; }
+  else { st.textContent='Friend request sent to '+target+'. They can accept it next time they log in.'; }
+  if(r.fid) frSend(r.fid,{t:'freq'});
+  $('#frAdd').value=''; frRender(); }
 function frRequestId(code){ code=String(code||'').replace(/[^A-Z0-9]/gi,'').toUpperCase(); const st=$('#frStat');
   if(code.length<4){ st.textContent='Enter a name or #ID.'; return; } if(code===SAVE.fid){ st.textContent='That\'s you.'; return; } if(isFriend(code)){ st.textContent='Already friends.'; return; }
   if(!FR.ready){ st.textContent='Connecting to the online service… try again in a moment.'; frStart(); return; }
@@ -7738,11 +7778,13 @@ function frRemove(id){ const f=SAVE.friends.find(f=>f.id===id); if(!f||!confirmI
 const _confirmT={}; function confirmInline(id){ if(_confirmT[id]&&Date.now()-_confirmT[id]<2500) return true; _confirmT[id]=Date.now(); $('#frStat').textContent='Click remove again to confirm.'; return false; }
 function frPing(f){ if(!f) return; frSend(f.id,{t:'ping',reg:regPack()},d=>{ if(d&&d.reg) regMerge(d.reg); if(d&&d.t==='pong'){ FR.st[f.id]={on:true,party:d.party||'',size:d.size|0,inGame:!!d.inGame,t:Date.now()}; const nm=String(d.name||f.name).slice(0,14).toUpperCase(), lv=d.lvl|0; let ch=false; if(f.name!==nm){ f.name=nm; ch=true; } if((f.lvl|0)!==lv){ f.lvl=lv; ch=true; } if(ch) persist(); if(!d.friend) frSend(f.id,{t:'freq'}); } else FR.st[f.id]={on:false,t:Date.now()}; frRender(); },4000); }
 function frRefresh(){
-  if(!FR.ready) return;
-  SAVE.friends.slice(0,40).forEach((f,i)=>setTimeout(()=>frPing(f),i*180));
-  for(const id of SAVE.fout.slice(0,10)) frSend(id,{t:'freq',reg:regPack()},d=>{ if(d&&d.t==='facc') frAdd(id,d.name,d.lvl); });
+  if(FR.ready){
+    SAVE.friends.slice(0,40).forEach((f,i)=>setTimeout(()=>frPing(f),i*180));
+    for(const id of SAVE.fout.slice(0,10)) frSend(id,{t:'freq',reg:regPack()},d=>{ if(d&&d.t==='facc') frAdd(id,d.name,d.lvl); });
+  }
+  frDbSync();
 }
-setInterval(()=>{ if(FR.ready&&(!G.running||G.role==='attract')) frRefresh(); },30000);
+setInterval(()=>{ if(!G.running||G.role==='attract') frRefresh(); },30000);
 /* presence is server-side, so it still works when the P2P ping cannot get through */
 setInterval(()=>{ try{ presencePing(); setTimeout(()=>{ try{ presenceMerge(); }catch(e){} },1500); }catch(e){} },30000);
 async function frInvite(id){ sfx('uib'); const ok=await ensureLeaderPeer(); if(!ok||!net.code){ $('#frStat').textContent='Could not create a party.'; return; } frSend(id,{t:'inv',code:net.code},d=>{ $('#frStat').textContent=d?'Invite sent.':'They seem to be offline.'; }); renderParty(); }
@@ -7771,8 +7813,8 @@ function buildFriendsUI(){
   const tr=$('.tright'); const b=document.createElement('button'); b.id='frBtn'; b.className='pill frb'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="frb-on">FRIENDS</span><i class="frb-n"></i>'; tr.insertBefore(b,tr.firstChild); b.onclick=()=>{ sfx('ui'); frToggle(); };
   const d=document.createElement('div'); d.id='friends'; d.innerHTML=`<div class="fr-head"><div><div class="pt-k">SOCIAL</div><div class="pt-t">FRIENDS</div></div><button class="btn sm" id="frClose">✕</button></div>
     <div class="fr-code"><small>YOU</small><b id="frMy">${SAVE.prof.name}</b><span class="fr-id">#${SAVE.fid}</span><button class="btn sm" id="frCopy">COPY</button></div>
-    <div class="fr-add"><input id="frAdd" maxlength="15" placeholder="NAME OR #ACCOUNT ID" autocomplete="off" spellcheck="false"><button class="btn pri" id="frSend">ADD</button></div>
-    <div class="stat" id="frStat">Add friends by their player name or their #account ID. You'll see when they're online and can invite them to your party.</div>
+    <div class="fr-add"><input id="frAdd" maxlength="15" placeholder="ACCOUNT USERNAME OR #ID" autocomplete="off" spellcheck="false"><button class="btn pri" id="frSend">ADD</button></div>
+    <div class="stat" id="frStat">Add by NBA4K account username, even while they're offline, or use their #ID when they're online. You'll see when they're online and can invite them to your party.</div>
     <div id="frBody"></div>`; document.body.appendChild(d);
   $('#frClose').onclick=()=>frToggle(false); $('#frCopy').onclick=()=>{ try{ navigator.clipboard.writeText(SAVE.prof.name+' #'+SAVE.fid); }catch(e){} $('#frStat').textContent='Name and ID copied.'; sfx('ui'); };
   $('#frSend').onclick=()=>frRequest($('#frAdd').value); $('#frAdd').addEventListener('keydown',e=>{ if(e.key==='Enter') frRequest(e.target.value); e.stopPropagation(); });
