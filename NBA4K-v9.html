@@ -751,6 +751,7 @@ body.touch.ingame #touch{display:block}
 .pt-copy{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.07);display:grid;place-items:center}.pt-copy svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
 .pt-actions{display:flex;gap:8px;margin-top:10px}.pt-actions .btn{flex:1;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}.pt-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .pt-join{display:flex;gap:8px;margin-top:8px}.pt-join input{flex:1;min-width:0;height:44px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);color:#fff;font:800 18px var(--disp);letter-spacing:.3em;text-align:center;text-transform:uppercase}.pt-join input::placeholder{letter-spacing:.14em;font-size:13px;color:#6b7385}.pt-join .btn{height:44px;border-radius:12px;padding:0 18px}
+.pt-lob{margin-top:10px}.pt-lob-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.pt-lob-h .lbl{margin:0}#pLobList{display:flex;flex-direction:column;gap:4px;max-height:138px;overflow:auto}#pLobList .frr{padding:5px 7px}#pLobList .btn.sm{padding:5px 10px;font-size:11px}
 #party .stat{margin-top:10px;font-size:11px;color:#8e98ad}
 .ntag{display:flex;align-items:center;gap:7px;background:rgba(9,12,19,.78)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px!important;padding:4px 12px 4px 4px!important;font-size:14px!important}
 .ntag .lv{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ff8a35;color:#111;font:800 12px var(--disp)}
@@ -1073,6 +1074,8 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 .acc-tabs button{height:40px;border:0;border-radius:9px;background:transparent;color:#aeb8ca;font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.09em;cursor:pointer}
 .acc-tabs button.on{background:rgba(255,255,255,.94);color:#10131a}
 .acc-lbl{font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--mute);margin:16px 0 6px}
+.acc-lbl .acc-opt{font-size:10px;letter-spacing:.14em;color:#7d8698;margin-left:6px;font-weight:700}
+.acc-note{font-size:12px;color:#7d8698;margin:6px 0 0;line-height:1.45}
 .acc-in{width:100%;height:46px;border-radius:10px;border:1px solid var(--bd2);background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font:600 16px Inter,system-ui,sans-serif;outline:none;transition:border-color .15s,background .15s}
 .acc-in:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.085)}
 .acc-in.ok{border-color:var(--mint)}
@@ -1124,11 +1127,6 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
           <li id="agChr"><i>○</i><span>Letters, numbers and underscores only</span></li>
           <li id="agAv"><i>○</i><span>Username available</span></li>
         </ul>
-        <div id="agEmailBox">
-          <div class="acc-lbl">EMAIL</div>
-          <input class="acc-in" id="agEmail" type="email" autocomplete="email" placeholder="you@example.com">
-          <ul class="acc-chk"><li id="agMail"><i>○</i><span>Valid email address</span></li></ul>
-        </div>
         <div class="acc-lbl">PASSWORD</div>
         <input class="acc-in" id="agPass" type="password" autocomplete="new-password" placeholder="6+ characters">
         <ul class="acc-chk" id="agPassChk">
@@ -1168,6 +1166,7 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
     <div id="pCodeBox" class="hide"><div><small>PARTY CODE</small><div class="pcode" id="pCode">·····</div></div><button class="pt-copy" id="pCopy" title="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
     <div class="pt-actions"><button class="btn pri" id="btnInvite"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/></svg><span id="btnInvT">CREATE PARTY</span></button><button class="btn" id="btnLeave" hidden>LEAVE</button></div>
     <div class="pt-join"><input id="joinCode" maxlength="5" placeholder="ENTER CODE" autocomplete="off" spellcheck="false"><button class="btn" id="btnJoin">JOIN</button></div>
+    <div class="pt-lob" id="pLobBox"><div class="pt-lob-h"><span class="lbl">PUBLIC LOBBIES</span><button class="btn sm ghost" id="pLobRe" title="Refresh">REFRESH</button></div><div id="pLobList"><div class="fr-empty">Looking for open lobbies…</div></div></div>
     <div class="pt-chat" id="pChat"><div id="pChatLog"></div><input id="pChatIn" maxlength="120" placeholder="MESSAGE YOUR PARTY…" autocomplete="off" spellcheck="false"></div>
     <div class="stat" id="pStat">Create a party, then invite friends or share the code.</div>
   </div>
@@ -1368,32 +1367,26 @@ function paintUser(){
   if(S&&t){ if(!(lenOK&&chrOK)||avState==='taken') b=false; else if(avState==='ok') b=true; }
   markIn($('agUser'),b);
 }
-function paintEmail(){
-  if(mode!=='signup') return;
-  const e=$('agEmail').value.trim(), t=e.length>0, ok=EMAIL_RE.test(e);
-  mark($('agMail'),t?ok:null); markIn($('agEmail'),t?ok:null);
-}
 function paintPass(){
   const p=$('agPass').value, t=p.length>0, S=mode==='signup';
   if(S){ mark($('agPLen'),t?p.length>=6:null); mark($('agPLet'),t?/[A-Za-z]/.test(p):null); mark($('agPNum'),t?/[0-9]/.test(p):null); }
   markIn($('agPass'),S&&t?pwOK(p):null);
 }
 function updateSubmit(){
-  const S=mode==='signup', u=$('agUser').value, p=$('agPass').value, e=$('agEmail').value.trim();
-  const ok=S?(USER_RE.test(u)&&avState==='ok'&&EMAIL_RE.test(e)&&pwOK(p)):(u.trim().length>0&&p.length>0);
+  const S=mode==='signup', u=$('agUser').value, p=$('agPass').value;
+  const ok=S?(USER_RE.test(u)&&avState==='ok'&&pwOK(p)):(u.trim().length>0&&p.length>0);
   $('agSubmit').disabled=!ok||busy;
 }
-function paintAll(){ paintUser(); paintEmail(); paintPass(); updateSubmit(); }
+function paintAll(){ paintUser(); paintPass(); updateSubmit(); }
 
 function setMode(m){
   mode=m; const S=m==='signup';
   $('agTabS').classList.toggle('on',S); $('agTabL').classList.toggle('on',!S);
   $('agTitle').textContent=S?'Create your account':'Welcome back';
-  $('agSub').textContent=S?'Pick your username and get on the court.':'Log in and get back on the court.';
+  $('agSub').textContent=S?'Pick your username and get on the court. You can add an email later in Settings for password recovery.':'Log in and get back on the court.';
   $('agSubmit').textContent=S?'CREATE ACCOUNT':'LOG IN';
   $('agUserChk').classList.toggle('acc-hid',!S);
   $('agPassChk').classList.toggle('acc-hid',!S);
-  $('agEmailBox').classList.toggle('acc-hid',!S);
   $('agPass').setAttribute('autocomplete',S?'new-password':'current-password');
   setMsg('');
   if(S&&$('agUser').value) scheduleAvail();
@@ -1439,13 +1432,14 @@ async function finish(user,fresh){
 }
 
 async function doSignup(){
-  const u=$('agUser').value, em=$('agEmail').value.trim(), pw=$('agPass').value;
+  const u=$('agUser').value, pw=$('agPass').value;
   setMsg('Creating your account…');
-  const {data,error}=await db.auth.signUp({email:authEmail(u),password:pw,options:{data:{username:u,email:em}}});
+  /* no email is collected here: the contact email is optional and lives in Settings */
+  const {data,error}=await db.auth.signUp({email:authEmail(u),password:pw,options:{data:{username:u}}});
   if(error){
     const {data:free}=await db.rpc('is_username_available',{candidate:u});
     if(free===false){ avState='taken'; paintAll(); throw new Error('That username is already taken.'); }
-    if(/Database error saving new user/i.test(error.message)) throw new Error('Could not create the account. That email may already be in use.');
+    if(/Database error saving new user/i.test(error.message)) throw new Error('Could not create the account. Try a different username.');
     throw error;
   }
   if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){ avState='taken'; paintAll(); throw new Error('That username is already taken.'); }
@@ -1480,7 +1474,6 @@ function gate(){
 $('agTabS').addEventListener('click',()=>setMode('signup'));
 $('agTabL').addEventListener('click',()=>setMode('login'));
 $('agUser').addEventListener('input',()=>{ setMsg(''); if(mode==='signup') scheduleAvail(); else paintAll(); });
-$('agEmail').addEventListener('input',()=>{ setMsg(''); paintAll(); });
 $('agPass').addEventListener('input',()=>{ setMsg(''); paintAll(); });
 $('agForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
@@ -1507,8 +1500,10 @@ async function setShow(b){
 }
 async function setEmail(e){
   const v=String(e||'').trim();
-  if(!EMAIL_RE.test(v)) throw new Error('Enter a valid email address.');
-  const {error}=await db.rpc('set_contact_email',{new_email:v});
+  /* blank is allowed: the email is optional, it is only used for password recovery */
+  if(v && !EMAIL_RE.test(v)) throw new Error('That email does not look right. Leave it blank if you do not want one.');
+  let {error}=await db.rpc('set_contact_email',{new_email:v||null});
+  if(error && !v){ ({error}=await db.rpc('set_contact_email',{new_email:''})); }
   if(error) throw new Error(friendly(error));
   ACC.email=v;
 }
@@ -1794,6 +1789,15 @@ const PAL={toxic:['#7cff3a','#c8ff9a','#2a6b0a'],blood:['#ff3b3b','#ff9a9a','#7a
 const ACCT=await window.NBA4K_ACCOUNT.gate(); /* nothing loads until the player is signed in */
 const SKEY='hoopline_v2:'+ACCT.uid;
 const SETKEY='hoopline_v2_set:'+ACCT.uid;
+/* Stable id for THIS browser/device, shared by every account that logs in here.
+   The matchmaking server never puts two accounts from the same device in the
+   same match, so you cannot queue into your own alt/main by accident.
+   (Kept outside the hoopline_/nba4k_ prefixes so the legacy-save wipe leaves it.) */
+const DEVICE_ID=(()=>{ try{
+  let d=localStorage.getItem('nb4k_device');
+  if(!d||!/^[A-Z0-9]{12,24}$/.test(d)){ d=''; const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for(let i=0;i<18;i++) d+=A[(Math.random()*A.length)|0]; localStorage.setItem('nb4k_device',d); }
+  return d;
+}catch(e){ return 'DEV'+Math.random().toString(36).slice(2,12).toUpperCase(); } })();
 /* Pull the account's server save first so height, gear, profile, settings and friends follow the account
    across every device/browser. If the cloud copy is missing (or the SQL has not been run yet) the local
    per-account cache is used instead. */
@@ -7046,6 +7050,7 @@ function applyHostCfg(c){ if(!net.ownCfg) net.ownCfg=hostCfg(); const ok={mode:v
   for(const k of HOST_KEYS) if(c[k]!=null&&ok[k](c[k])) settings[k]=(k==='team0'||k==='team1')?+c[k]:String(c[k]); if(curTab==='play') renderPlay(); try{ if(stage.on&&stage.mode==='play') stageRefresh(true); }catch(e){} }
 function partyBroadcast(){ if(!net.leader) return; const list=partyList(); for(const m of net.members) safeSend(m.conn,{t:'party',list}); sendHostCfg(true); stageRefresh(); }
 async function partyJoin(code){
+  if(G.running&&G.role!=='attract'){ partyStat('Finish your current game first.'); return; }
   code=(code||'').trim().toUpperCase(); if(code.length!==5){ partyStat('Enter a 5-letter party code.'); return; }
   if(net.leader&&net.code&&code===net.code) return;
   partyStat('Joining…'); try{ await loadPeerJS(); }catch(e){ partyStat('Could not load the online module.'); return; }
@@ -7058,6 +7063,8 @@ async function partyJoin(code){
   peer.on('error',e=>{ if(e.type==='peer-unavailable'&&!net.leaderConn?.open) partyStat('Party not found. Check the code.'); else if(e.type!=='peer-unavailable') partyStat('Online error: '+e.type); });
 }
 function partyLeave(silent){
+  try{ if(MM.active) cancelQueue(); }catch(e){}
+  try{ if(net.leader&&net.code) mmRpc('lobby_close',{p_code:net.code}); }catch(e){}
   if(net.leader){ for(const m of net.members) safeSend(m.conn,{t:'end'}); }
   try{ net.leaderConn&&net.leaderConn.close(); }catch(e){} try{ net.peer&&net.peer.destroy(); }catch(e){}
   net.peer=null; net.leader=true; net.code=''; net.members=[]; net.plist=null; net.leaderConn=null; net.clients=[]; net.hostConn=null; net._cfgJ='';
@@ -7104,18 +7111,189 @@ function hostGame(cfg,humans){
   cfg.startId=Date.now().toString(36)+((Math.random()*1e6)|0); startGame(cfg,role,ctrls);
   for(const cl of net.clients){ safeSend(cl.conn,{t:'start',cfg:G.cfg,ci:G.ctrls.indexOf(cl.ctrl)}); setTimeout(()=>safeSend(cl.conn,{t:'reg',reg:regPack()}),1500); }
 }
-/* ---------- queue (public matchmaking through shared slot ids) ---------- */
+/* ---------- public matchmaking ----------
+   The Supabase queue (queue_enter / queue_poll / queue_leave) finds the match
+   across networks, then the two parties connect over PeerJS and the match runs
+   exactly like a private game. If the SQL has not been run yet, the old
+   shared-slot queue is used as a fallback.
+   The server also refuses to match two accounts from the same browser/device
+   (and, in 1v1, the same public IP), so you can never play yourself. */
+const MM={active:false,mode:0,size:0,timer:0,role:'',hostCode:'',joined:false,done:false,hostWait:0};
+function mmRpc(name,args){ try{ if(window.NBA4K_ACCOUNT&&window.NBA4K_ACCOUNT.rpc) return window.NBA4K_ACCOUNT.rpc(name,args||{}); }catch(e){} return Promise.resolve({ok:false,error:'offline'}); }
+function mmMissing(r){ return /schema cache|Could not find the function|does not exist|function .* does not exist|match_queue/i.test(String((r&&r.error)||'')); }
+function mmClear(){ clearInterval(MM.timer); clearTimeout(MM.hostWait); MM.timer=0; MM.hostWait=0; MM.active=false; MM.role=''; MM.joined=false; }
+function mmStatus(t){ try{ const e=$('#qStat'); if(e) e.textContent=t; }catch(e){} }
+function mmPartyMsg(msg){ for(const m of net.members) safeSend(m.conn,{t:'qstat',n:MM.mode,msg}); }
+function mmStop(){ const m=MM.mode; mmClear(); if(m) mmRpc('queue_leave',{p_mode:m}); }
+function mmFinish(){ MM.done=true; mmStop(); try{ if(net.leader&&net.code) mmRpc('lobby_close',{p_code:net.code}); }catch(e){} }
 async function startQueue(){
   const n=+settings.mode; if(!net.leader){ partyStat('Only the party leader can start.'); return; }
-  const size=1+net.members.length; if(size>n){ partyStat(`Your party has ${size} players. Pick a mode with at least ${size} per team.`); return; }
-  showQueue(n,'search'); $('#qStat').textContent='Connecting…';
+  if([1,2,3,5].indexOf(n)<0){ partyStat('Pick 1v1, 2v2, 3v3 or 5v5 for online play.'); return; }
+  const size=partyList().length; if(size>n){ partyStat(`Your party has ${size} players. Pick a mode with at least ${size} per team.`); return; }
+  showQueue(n,'search'); mmStatus('Connecting…');
   const ok=await ensureLeaderPeer(); if(!ok){ hideQueue(); return; }
+  mmClear(); MM.done=false; MM.active=true; MM.mode=n; MM.size=size;
+  net.q={n,t0:performance.now(),stage:'search',matched:false,joiners:[],expect:0,cancel:false,matchPeer:null};
+  mmPartyMsg('Your leader is searching for a match…');
+  try{ mmRpc('lobby_close',{p_code:net.code}); }catch(e){}
+  let r=null;
+  try{ r=await mmRpc('queue_enter',{p_mode:n,p_size:size,p_code:net.code,p_rating:(SAVE.rk&&SAVE.rk.rp)|0,p_device:DEVICE_ID}); }catch(e){}
+  if(!MM.active||MM.done) return;
+  if(!r||!r.ok){
+    mmClear(); MM.done=false;
+    if(!mmMissing(r)) mmStatus(((r&&r.error)||'Matchmaking is offline.')+' Trying the open lobbies…');
+    return legacyQueueStart(n);
+  }
+  mmApply(r,true);
+  if(!MM.active||MM.done) return;
+  MM.timer=setInterval(mmPoll,1400);
+}
+function mmApply(r,first){
+  if(!r||!r.ok||!MM.active||MM.done) return;
+  const st=r.status;
+  if(st==='waiting'){
+    const w=r.waiting|0;
+    mmStatus(w>1?`Searching for opponents… ${w} parties online`:'Searching for opponents…');
+  } else if(st==='host'){
+    if(MM.role!=='host'){
+      MM.role='host'; MM.joined=false; MM.hostCode=String(r.host_code||net.code||'').toUpperCase();
+      if(net.q){ net.q.stage='host'; net.q.matched=false; }
+      mmStatus('Opponent found! Your party is hosting — waiting for them to connect…');
+      mmPartyMsg('Opponent found! Getting the match ready…');
+      mmHostWatch();
+    }
+  } else if(st==='join'){
+    if(!MM.joined){ MM.role='join'; MM.hostCode=String(r.host_code||'').toUpperCase(); mmJoinHost(); }
+  } else if(st==='idle'&&!first){
+    mmReenter();
+  }
+}
+function mmHostWatch(){
+  clearTimeout(MM.hostWait);
+  MM.hostWait=setTimeout(()=>{
+    if(!MM.active||MM.done||!net.q||net.q.stage!=='host'||net.q.matched) return;
+    mmStatus('They did not connect. Searching again…');
+    mmReenter();
+  },20000);
+}
+let mmBusy=false;
+async function mmReenter(){
+  if(!MM.active||MM.done||mmBusy) return;
+  mmBusy=true;
+  const n=MM.mode, size=MM.size;
+  try{ await mmRpc('queue_leave',{p_mode:n}); }catch(e){}
+  if(!MM.active||MM.done){ mmBusy=false; return; }
+  if(net.q){ net.q.stage='search'; net.q.matched=false; net.q.joiners=[]; net.q.expect=0; }
+  MM.role=''; MM.joined=false;
+  let r=null;
+  try{ r=await mmRpc('queue_enter',{p_mode:n,p_size:size,p_code:net.code,p_rating:(SAVE.rk&&SAVE.rk.rp)|0,p_device:DEVICE_ID}); }catch(e){}
+  mmBusy=false;
+  if(MM.active&&!MM.done&&r&&r.ok) mmApply(r,true);
+}
+async function mmPoll(){
+  if(!MM.active||MM.done||mmBusy) return;
+  mmBusy=true;
+  let r=null;
+  try{ r=await mmRpc('queue_poll',{p_mode:MM.mode}); }catch(e){}
+  mmBusy=false;
+  if(MM.active&&!MM.done&&r&&r.ok) mmApply(r,false);
+}
+function mmJoinHost(){
+  const code=MM.hostCode;
+  if(!code||!net.peer||MM.joined) return;
+  MM.joined=true;
+  if(net.q) net.q.stage='joining';
+  mmStatus('Opponent found! Joining their lobby…');
+  mmPartyMsg('Opponent found! Joining their lobby…');
+  const id=PID(code);
+  let conn=null;
+  try{ conn=net.peer.connect(id,{reliable:true,serialization:'json'}); }catch(e){ MM.joined=false; mmReenter(); return; }
+  let opened=false, settled=false;
+  const retry=()=>{
+    if(settled||MM.done) return; settled=true;
+    try{ conn.close(); }catch(e){}
+    if(!MM.active||MM.done) return;
+    MM.joined=false; MM.role='';
+    mmStatus('Could not reach that lobby. Searching again…');
+    mmReenter();
+  };
+  conn.on('open',()=>{ opened=true; safeSend(conn,{t:'qjoin',n:MM.mode,size:MM.size,prof:myProfile(),dev:DEVICE_ID}); });
+  conn.on('data',d=>{
+    if(!d) return;
+    if(d.t==='qok'){
+      settled=true;
+      net.hostConn=conn; if(net.q) net.q.stage='joined';
+      for(const m of net.members) safeSend(m.conn,{t:'goto',host:id});
+      mmStatus('Match found! Getting ready…');
+      try{ conn.off('data'); }catch(e){}
+      conn.on('data',dd=>onConnData(conn,dd));
+      conn.on('close',()=>onConnClose(conn)); conn.on('error',()=>onConnClose(conn));
+      mmFinish();
+    } else if(d.t==='qfull'){ retry(); }
+  });
+  conn.on('error',retry);
+  conn.on('close',()=>{ if(!settled) retry(); });
+  setTimeout(()=>{ if(!opened&&!settled) retry(); },7000);
+}
+/* fallback when the online SQL has not been installed yet */
+function legacyQueueStart(n){
+  const size=partyList().length;
   net.q={n,t0:performance.now(),stage:'search',matched:false,joiners:[],expect:0,cancel:false,matchPeer:null};
   for(const m of net.members) safeSend(m.conn,{t:'qstat',n,msg:'Your leader is searching for a match…'});
-  for(let i=0;i<6&&!net.q.cancel;i++){ $('#qStat').textContent='Looking for an open lobby…'; const r=await probeSlot(QID(n,i),n,size); if(r||!net.q||net.q.cancel) return; }
-  if(!net.q||net.q.cancel) return;
-  for(let i=0;i<6;i++){ const ok2=await claimSlot(QID(n,i)); if(ok2) { net.q.stage='host'; net.q.slot=i; $('#qStat').textContent='Waiting for opponents…'; queueRescan(n,size); return; } }
-  $('#qStat').textContent='Queue is busy. Try again or play the CPU.';
+  (async()=>{
+    for(let i=0;i<6&&!net.q.cancel;i++){ $('#qStat').textContent='Looking for an open lobby…'; const r=await probeSlot(QID(n,i),n,size); if(r||!net.q||net.q.cancel) return; }
+    if(!net.q||net.q.cancel) return;
+    for(let i=0;i<6;i++){ const ok2=await claimSlot(QID(n,i)); if(ok2){ net.q.stage='host'; net.q.slot=i; $('#qStat').textContent='Waiting for opponents…'; queueRescan(n,size); return; } }
+    $('#qStat').textContent='Queue is busy. Try again or play the CPU.';
+  })();
+}
+/* ---------- public lobby browser (server-backed, works across networks) ---------- */
+let lobBusy=false;
+async function lobPublish(){
+  try{
+    if(!net.leader||!net.code||MM.active) return;
+    const list=partyList(), playing=G.running&&G.role!=='attract';
+    await mmRpc('lobby_publish',{
+      p_code:net.code,p_mode:+settings.mode||1,p_size:list.length,p_players:list.length,
+      p_name:SAVE.prof.name,p_status:playing?'playing':'open',p_rating:(SAVE.rk&&SAVE.rk.rp)|0
+    });
+  }catch(e){}
+}
+function renderLobbies(list){
+  const el=$('#pLobList'); if(!el) return;
+  const rows=Array.isArray(list)?list:[];
+  if(!rows.length){ el.innerHTML='<div class="fr-empty">No open lobbies right now. Press ONLINE to get matched.</div>'; return; }
+  el.innerHTML=rows.map(l=>{
+    const nm=String(l.host_name||'PLAYER').replace(/[<>&"]/g,'');
+    const code=String(l.code||'').replace(/[^A-Z0-9]/gi,'');
+    return `<div class="frr"><div class="fra">${nm[0]||'?'}</div><div class="frm"><b>${nm}</b><small>${l.mode|0}V${l.mode|0} · ${l.players|0}/${l.size|0} IN PARTY · ${l.status==='playing'?'IN GAME':'OPEN'}</small></div><button class="btn pri sm" data-lob="${code}">JOIN</button></div>`;
+  }).join('');
+  el.querySelectorAll('[data-lob]').forEach(b=>{ b.onclick=()=>{ if(MM.active) return; sfx('uib'); showTab('play'); partyJoin(b.dataset.lob); }; });
+}
+async function lobRefresh(){
+  if(lobBusy||!$('#pLobList')) return;
+  lobBusy=true;
+  try{ const r=await mmRpc('lobby_list',{p_mode:null,p_limit:20}); if(r&&r.ok) renderLobbies(r.lobbies); }catch(e){} finally{ lobBusy=false; }
+}
+setInterval(()=>{ try{ if(document.hidden) return; lobPublish(); if(curTab==='play'&&!(G.running&&G.role!=='attract')) lobRefresh(); }catch(e){} },14000);
+/* ---------- server presence (friends online even if a peer ping misses) ---------- */
+async function presencePing(){
+  try{ await mmRpc('presence_ping',{p_fid:SAVE.fid,p_name:frName(),p_lvl:SAVE.level,p_party:(net.leader&&net.code)?net.code:'',p_party_size:partyList().length,p_in_game:G.running&&G.role!=='attract',p_mode:String(settings.mode)}); }catch(e){}
+}
+async function presenceMerge(){
+  if(!SAVE.friends.length) return;
+  try{
+    const r=await mmRpc('presence_get',{p_fids:SAVE.friends.map(f=>f.id)});
+    if(!r||!r.ok||!Array.isArray(r.players)) return;
+    let ch=false;
+    for(const p of r.players){
+      const cur=FR.st[p.fid];
+      if(cur&&cur.on) continue; /* a live peer reply always wins */
+      FR.st[p.fid]={on:true,party:p.party||'',size:p.party_size|0,inGame:!!p.in_game,t:Date.now()};
+      ch=true;
+    }
+    if(ch) frRender();
+  }catch(e){}
 }
 // while waiting as a host, keep checking the lower slots: if someone else is hosting there, join them instead (fixes two players each waiting in their own lobby)
 async function queueRescan(n,size){ const t0=performance.now(); while(net.q&&net.q.stage==='host'&&!net.q.matched&&!net.q.cancel){ await new Promise(r=>setTimeout(r,3500)); const q=net.q; if(!q||q.stage!=='host'||q.matched||q.cancel) return;
@@ -7125,7 +7303,7 @@ function probeSlot(id,n,size){ return new Promise(res=>{ const q=net.q; let done
   const fin=v=>{ if(done) return; done=true; clearTimeout(to); net.peer.off('error',onErr); res(v); };
   const to=setTimeout(()=>{ try{conn.close()}catch(e){} fin(false); },3500);
   const onErr=e=>{ if(e.type==='peer-unavailable'&&String(e.message||'').includes(id)) fin(false); }; net.peer.on('error',onErr);
-  conn.on('open',()=>{ safeSend(conn,{t:'qjoin',n,size,prof:myProfile()}); });
+  conn.on('open',()=>{ safeSend(conn,{t:'qjoin',n,size,prof:myProfile(),dev:DEVICE_ID}); });
   conn.on('data',d=>{ if(d.t==='qok'){ if(q.stage==='host'&&q.matched){ try{conn.close()}catch(e){} return fin(false); } fin(true); net.hostConn=conn; q.stage='joined'; $('#qStat').textContent='Match found! Joining…'; for(const m of net.members) safeSend(m.conn,{t:'goto',host:id}); conn.on('close',()=>onConnClose(conn)); conn.off('data'); conn.on('data',dd=>onConnData(conn,dd)); }
     else if(d.t==='qfull'){ try{conn.close()}catch(e){} fin(false); } }); }); }
 function claimSlot(id){ return new Promise(res=>{ const p=new Peer(id); let done=false; const fin=v=>{ if(done) return; done=true; res(v); };
@@ -7133,19 +7311,20 @@ function claimSlot(id){ return new Promise(res=>{ const p=new Peer(id); let done
   p.on('connection',conn=>handleIncoming(conn)); setTimeout(()=>fin(false),5000); }); }
 function queueIncoming(conn,d){
   const q=net.q;
-  if(d.t==='qjoin'){ if(!q||q.stage!=='host'||q.matched||d.n!==q.n||d.size>q.n){ safeSend(conn,{t:'qfull'}); return; }
+  if(d.t==='qjoin'){ if(!q||q.stage!=='host'||q.matched||d.n!==q.n||d.size>q.n||(d.dev&&d.dev===DEVICE_ID)){ safeSend(conn,{t:'qfull'}); return; }
+    clearTimeout(MM.hostWait); MM.hostWait=0;
     q.matched=true; q.expect=d.size; q.joiners=[{conn,prof:sanitizeProf(d.prof)}]; safeSend(conn,{t:'qok'}); $('#qStat').textContent='Opponents found! Getting ready…'; renderQueueSlots();
     try{ q.matchPeer&&q.matchPeer.disconnect(); }catch(e){}
     q.timer=setTimeout(()=>launchQueueMatch(),7000); if(q.joiners.length>=q.expect) launchQueueMatch(); return; }
   if(d.t==='qmember'&&q&&q.matched){ q.joiners.push({conn,prof:sanitizeProf(d.prof)}); renderQueueSlots(); if(q.joiners.length>=q.expect) launchQueueMatch(); }
 }
 function launchQueueMatch(){
-  const q=net.q; if(!q||q.launched) return; q.launched=true; clearTimeout(q.timer); hideQueue();
+  const q=net.q; if(!q||q.launched) return; q.launched=true; clearTimeout(q.timer); hideQueue(); try{ mmFinish(); }catch(e){}
   const humans=[{team:0,conn:null,prof:myProfile()},...net.members.map(m=>({team:0,conn:m.conn,prof:m.prof})),...q.joiners.map(j=>({team:1,conn:j.conn,prof:j.prof}))];
   hostGame(queueCfg(q.n),humans);
 }
 function queueCfg(n){ return {n,court:settings.court,diff:1,len:1,t0:+settings.team0,t1:+settings.team1}; }
-function cancelQueue(){ const q=net.q; if(q){ q.cancel=true; try{ q.matchPeer&&q.matchPeer.destroy(); }catch(e){} for(const j of q.joiners||[]) try{ j.conn.close(); }catch(e){} } net.q=null; hideQueue(); }
+function cancelQueue(){ try{ mmFinish(); }catch(e){} const q=net.q; if(q){ q.cancel=true; try{ q.matchPeer&&q.matchPeer.destroy(); }catch(e){} for(const j of q.joiners||[]) try{ j.conn.close(); }catch(e){} } net.q=null; hideQueue(); }
 function queueVsCpu(){ const q=net.q; const n=q?q.n:+settings.mode; cancelQueue(); hostGame(queueCfg(n),[{team:0,conn:null,prof:myProfile()},...net.members.map(m=>({team:0,conn:m.conn,prof:m.prof}))]); }
 let qTick=0;
 function showQueue(n,stageName){ $('#queue').classList.add('show'); setText($('#qMode'),`${n}V${n} · ${stageName==='joining'?'PARTY':'QUEUE'}`); $('#qCpu').disabled=true; $('#qCpu').style.opacity=.4; $('#qCpu').style.display=net.leader?'':'none'; renderQueueSlots(n); clearInterval(qTick); const t0=performance.now();
@@ -7369,7 +7548,7 @@ function showTab(t){
   curTab=t; $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); const tt=t==='shop'?'locker':t; $$('.tab').forEach(x=>x.classList.toggle('show',x.id==='tab-'+tt)); if(t==='shop'||t==='locker'){ if(lockMode!==t) lockSel=null; lockMode=t; }
   stage.preview=null; if(t!=='team'||stage.mode!=='team'){ stage.sel=-1; stage.hover=-1; } stage.mode=tt; stageRefresh(true); document.body.classList.toggle('tmode',t==='team'); document.body.classList.remove('tmhov');
   if(t==='insta') instaOpen(); else instaClose();
-  if(t==='career') renderCareer(); try{ const mb=document.querySelector('.tabs .more'); if(mb) mb.classList.toggle('act',['pass','career','team','insta'].includes(t)); }catch(e){} try{ setTimeout(()=>notifSeen(t),2500); }catch(e){} if(t==='ranks') renderRanks(); if(t==='team') renderTeam(); if(t==='pass') renderPass(); if(t==='play') renderChal(); if(tt==='locker') renderLocker(); if(t==='player') renderPlayer(); if(t==='settings') renderSettings(); if(t==='play') renderPlay();
+  if(t==='career') renderCareer(); try{ const mb=document.querySelector('.tabs .more'); if(mb) mb.classList.toggle('act',['pass','career','team','insta'].includes(t)); }catch(e){} try{ setTimeout(()=>notifSeen(t),2500); }catch(e){} if(t==='ranks') renderRanks(); if(t==='team') renderTeam(); if(t==='pass') renderPass(); if(t==='play'){ renderChal(); try{ lobPublish(); lobRefresh(); }catch(e){} } if(tt==='locker') renderLocker(); if(t==='player') renderPlayer(); if(t==='settings') renderSettings(); if(t==='play') renderPlay();
 }
 $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{ sfx('ui'); showTab(b.dataset.tab); }));
 $('#lvl').addEventListener('click',()=>{ if(G.running&&G.role!=='attract') return; sfx('ui'); showTab('pass'); }); $('#lvl').style.cursor='pointer'; $('#lvl').title='Battle pass';
@@ -7543,8 +7722,14 @@ function frRequestId(code){ code=String(code||'').replace(/[^A-Z0-9]/gi,'').toUp
 function frRemove(id){ const f=SAVE.friends.find(f=>f.id===id); if(!f||!confirmInline(id)) return; SAVE.friends=SAVE.friends.filter(f=>f.id!==id); persist(); frSend(id,{t:'fdel'}); frRender(); }
 const _confirmT={}; function confirmInline(id){ if(_confirmT[id]&&Date.now()-_confirmT[id]<2500) return true; _confirmT[id]=Date.now(); $('#frStat').textContent='Click remove again to confirm.'; return false; }
 function frPing(f){ if(!f) return; frSend(f.id,{t:'ping',reg:regPack()},d=>{ if(d&&d.reg) regMerge(d.reg); if(d&&d.t==='pong'){ FR.st[f.id]={on:true,party:d.party||'',size:d.size|0,inGame:!!d.inGame,t:Date.now()}; const nm=String(d.name||f.name).slice(0,14).toUpperCase(), lv=d.lvl|0; let ch=false; if(f.name!==nm){ f.name=nm; ch=true; } if((f.lvl|0)!==lv){ f.lvl=lv; ch=true; } if(ch) persist(); if(!d.friend) frSend(f.id,{t:'freq'}); } else FR.st[f.id]={on:false,t:Date.now()}; frRender(); },4000); }
-function frRefresh(){ if(!FR.ready) return; SAVE.friends.slice(0,40).forEach((f,i)=>setTimeout(()=>frPing(f),i*180)); for(const id of SAVE.fout.slice(0,10)) frSend(id,{t:'freq',reg:regPack()},d=>{ if(d&&d.t==='facc') frAdd(id,d.name,d.lvl); }); }
+function frRefresh(){
+  if(!FR.ready) return;
+  SAVE.friends.slice(0,40).forEach((f,i)=>setTimeout(()=>frPing(f),i*180));
+  for(const id of SAVE.fout.slice(0,10)) frSend(id,{t:'freq',reg:regPack()},d=>{ if(d&&d.t==='facc') frAdd(id,d.name,d.lvl); });
+}
 setInterval(()=>{ if(FR.ready&&(!G.running||G.role==='attract')) frRefresh(); },30000);
+/* presence is server-side, so it still works when the P2P ping cannot get through */
+setInterval(()=>{ try{ presencePing(); setTimeout(()=>{ try{ presenceMerge(); }catch(e){} },1500); }catch(e){} },30000);
 async function frInvite(id){ sfx('uib'); const ok=await ensureLeaderPeer(); if(!ok||!net.code){ $('#frStat').textContent='Could not create a party.'; return; } frSend(id,{t:'inv',code:net.code},d=>{ $('#frStat').textContent=d?'Invite sent.':'They seem to be offline.'; }); renderParty(); }
 function frJoinCode(code,id){ if(G.running&&G.role!=='attract'){ toast('FINISH YOUR GAME FIRST',{size:'sm'}); return; } FR.invites=FR.invites.filter(v=>v.id!==id); showTab('play'); partyJoin(code); frToggle(false); frRender(); }
 function frJoin(id){ const s=FR.st[id]; if(s&&s.party) frJoinCode(s.party,id); }
@@ -7635,11 +7820,12 @@ function sideChoice(){ return net.leader&&net.members.length&&(settings.mtype===
 function memberSide(i){ const m=net.members[i]; if(!m) return 0; if(m.side===0||m.side===1) return m.side; return settings.mtype==='private'?(i%2===0?1:0):0; }
 function partyHumans(){ return [{team:0,conn:null,prof:myProfile()},...net.members.map((m,i)=>({team:memberSide(i),conn:m.conn,prof:m.prof}))]; }
 function challenge1v1(mi){ const m=net.members[mi]; if(!m||!net.leader) return; sfx('uib'); partyStat('1v1 vs '+m.prof.name+'!'); hostGame({n:1,court:settings.court,diff:+settings.diff,len:+settings.len,t0:+settings.team0,t1:+settings.team1},[{team:0,conn:null,prof:myProfile()},{team:1,conn:m.conn,prof:m.prof}]); }
-async function doInvite(){ sfx('uib'); const had=!!net.code; if(!had) partyStat('Creating your party…'); const ok=await ensureLeaderPeer(); if(ok){ partyStat(had?'Pick friends to invite, or share the code.':'Party created! Invite friends or share the code.'); try{ navigator.clipboard.writeText(net.code); }catch(e){} if(had||SAVE.friends.length) frToggle(true); } }
+async function doInvite(){ sfx('uib'); const had=!!net.code; if(!had) partyStat('Creating your party…'); const ok=await ensureLeaderPeer(); if(ok){ partyStat(had?'Pick friends to invite, or share the code.':'Party created! Invite friends or share the code.'); try{ navigator.clipboard.writeText(net.code); }catch(e){} try{ lobPublish(); }catch(e){} if(had||SAVE.friends.length) frToggle(true); } }
 $('#btnInvite').addEventListener('click',doInvite);
 $('#pCopy').addEventListener('click',()=>{ try{ navigator.clipboard.writeText(net.code||''); }catch(e){} sfx('ui'); partyStat('Code copied.'); });
 $('#btnLeave').addEventListener('click',()=>{ sfx('ui'); partyLeave(); });
 $('#btnJoin').addEventListener('click',()=>{ sfx('uib'); partyJoin($('#joinCode').value); });
+$('#pLobRe').addEventListener('click',()=>{ sfx('ui'); lobRefresh(); });
 $('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') partyJoin(e.target.value); });
 $('#qCancel').addEventListener('click',()=>{ sfx('ui'); cancelQueue(); });
 $('#qCpu').addEventListener('click',()=>{ sfx('uib'); queueVsCpu(); });
@@ -8046,7 +8232,7 @@ function renderAccount(){
     <div class="srow"><div class="l"><b>Username</b><em>Your login name. It is permanent and can't be changed.</em></div><div class="c"><span class="acc-tag">@${acEsc(A.username)}</span></div></div>
     <div class="srow"><div class="l"><b>Display name</b><em>Shown in games and on the leaderboard. You can change it once every 3 days.</em></div><div class="c acc-row"><input id="asName" maxlength="16" value="${acEsc(A.name)}"><button class="btn" id="asNameGo">SAVE</button></div></div>
     <div class="srow"><div class="l"><b>Leaderboard</b><em>Show your rank on the top 100 board.</em></div><div class="c"><div class="acc-seg" id="asShow"><button type="button" data-v="on" class="${A.show?'on':''}">ON</button><button type="button" data-v="off" class="${A.show?'':'on'}">OFF</button></div></div></div>
-    <div class="srow"><div class="l"><b>Email</b><em>Used for account recovery. Only you can see it.</em></div><div class="c acc-row"><input id="asEmail" type="email" value="${acEsc(A.email)}"><button class="btn" id="asEmailGo">SAVE</button></div></div>
+    <div class="srow"><div class="l"><b>Email <span class="acc-opt">OPTIONAL</span></b><em>Only used to recover your password if you forget it. You can leave it blank. Only you can see it.</em></div><div class="c acc-row"><input id="asEmail" type="email" value="${acEsc(A.email)}" placeholder="Optional — not required"><button class="btn" id="asEmailGo">SAVE</button></div></div>
     <div class="srow"><div class="l"><b>Password</b><em>You can change it once every 24 hours. Needs 6+ characters, a letter and a number.</em></div><div class="c acc-row"><input id="asPw" type="password" placeholder="New password" autocomplete="new-password"><input id="asPw2" type="password" placeholder="Confirm" autocomplete="new-password"><button class="btn" id="asPwGo">UPDATE</button></div></div>
     <div class="srow"><div class="l"><b>Session</b><em>Log out of this device.</em></div><div class="c"><button class="btn" id="asLogout">LOG OUT</button></div></div>
     <div class="srow acc-danger"><div class="l"><b>Delete account</b><em>Permanently removes your account, username, rank and saves. This can't be undone.</em></div><div class="c"><button class="btn acc-del" id="asDelOpen">DELETE ACCOUNT</button></div></div>
@@ -8058,7 +8244,7 @@ function renderAccount(){
     if(!/^[A-Za-z0-9 ._-]{3,16}$/.test(v)) return say('Display names are 3–16 characters: letters, numbers, spaces, dots, dashes or underscores.','err');
     run(async()=>{ await NBA4K_ACCOUNT.setDisplayName(v); SAVE.prof.name=v; SAVE.nameT=Date.now(); persist(); profChanged(); renderTop&&renderTop(); },'Display name saved.'); };
   document.querySelectorAll('#asShow button').forEach(x=>x.onclick=()=>{ sfx('ui'); run(async()=>{ await NBA4K_ACCOUNT.setShow(x.dataset.v==='on'); document.querySelectorAll('#asShow button').forEach(o=>o.classList.toggle('on',o===x)); },'Leaderboard setting saved.'); });
-  $('#asEmailGo').onclick=()=>{ sfx('ui'); run(()=>NBA4K_ACCOUNT.setEmail($('#asEmail').value),'Email saved.'); };
+  $('#asEmailGo').onclick=()=>{ sfx('ui'); const v=$('#asEmail').value.trim(); run(()=>NBA4K_ACCOUNT.setEmail(v),v?'Email saved.':'Email removed — that is fine, it is optional.'); };
   $('#asPwGo').onclick=()=>{ sfx('ui'); const a=$('#asPw').value, c=$('#asPw2').value;
     if(a!==c) return say('Passwords don’t match.','err');
     run(async()=>{ await NBA4K_ACCOUNT.changePassword(a); $('#asPw').value=''; $('#asPw2').value=''; },'Password updated. You can change it again in 24 hours.'); };
