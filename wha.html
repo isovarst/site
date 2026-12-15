@@ -1001,6 +1001,16 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
 }
 
 </style>
+<style id="cork7-visit-counter-style">
+.cork7-visit-counter{
+  display:flex;align-items:center;gap:6px;margin-left:auto;
+  padding:4px 8px;border:1px solid var(--line2, #444);
+  color:var(--mut, #aaa);font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
+  white-space:nowrap;flex-shrink:0;
+}
+.cork7-visit-counter span{opacity:.5}
+@media(max-width:560px){.cork7-visit-counter{margin-left:0;font-size:10px;padding:4px 6px}}
+</style>
 </head>
 <body class="wn-open">
 <!-- Portfolio layer: Nissan rain background, Arb profile, My Web Ports, arrow cursor -->
@@ -1091,6 +1101,9 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
       </div>
     </div>
     <button class="modebtn" id="modeBtn" title="switch between dark and light">light</button>
+    <div id="cork7VisitCounter" class="cork7-visit-counter" aria-live="polite" title="idvisits counts unique browsers">
+      visits: — <span aria-hidden="true">·</span> idvisits: —
+    </div>
   </div>
 </header>
 
@@ -6452,5 +6465,100 @@ setInterval(function(){
 })();
 
 </script>
+<script id="cork7-visit-counter-script">
+(function () {
+  "use strict";
+  const SUPABASE_URL = "https://kocypvraxscpmosjvxuk.supabase.co";
+  // Use the project's PUBLIC publishable/anon key here. Never put a secret/service-role key here.
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ETCVINrBqSpQrX0GbuDovQ_ffknZbLD";
+  const VISITOR_STORAGE_KEY = "cork7_analytics_visitor_id";
+  const counter = document.getElementById("cork7VisitCounter");
+  if (!counter) return;
+
+  function makeId() {
+    return (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+          const r = Math.random() * 16 | 0;
+          return (c === "x" ? r : (r & 3 | 8)).toString(16);
+        });
+  }
+
+  function visitorId() {
+    try {
+      let id = localStorage.getItem(VISITOR_STORAGE_KEY);
+      if (!id) {
+        id = makeId();
+        localStorage.setItem(VISITOR_STORAGE_KEY, id);
+      }
+      return id;
+    } catch (error) {
+      return makeId();
+    }
+  }
+
+  function showStats(data) {
+    if (!data) return;
+    const visits = Number(data.total_visits);
+    const uniques = Number(data.unique_visitors);
+    if (!Number.isFinite(visits) || !Number.isFinite(uniques)) return;
+    counter.replaceChildren();
+    const first = document.createElement("span");
+    first.textContent = "visits: " + visits.toLocaleString();
+    const separator = document.createElement("span");
+    separator.setAttribute("aria-hidden", "true");
+    separator.textContent = "·";
+    const second = document.createElement("span");
+    second.textContent = "idvisits: " + uniques.toLocaleString();
+    counter.append(first, separator, second);
+  }
+
+  async function rpc(name, body) {
+    if (SUPABASE_PUBLISHABLE_KEY === "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE") {
+      throw new Error("Add your Supabase publishable key to the visit-counter script.");
+    }
+    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(body || {}),
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Supabase visit counter request failed (" + response.status + ").");
+    return response.json();
+  }
+
+  async function refreshStats() {
+    try {
+      const stats = await rpc("cork7_get_visit_stats", {});
+      showStats(stats);
+    } catch (error) {
+      console.warn("[Cork7 visits]", error);
+    }
+  }
+
+  async function start() {
+    try {
+      const stats = await rpc("cork7_record_visit", { p_visitor_id: visitorId() });
+      showStats(stats);
+    } catch (error) {
+      console.warn("[Cork7 visits]", error);
+      await refreshStats();
+    }
+    window.setInterval(refreshStats, 15000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
+
 </body>
 </html>
