@@ -1363,65 +1363,163 @@ a, .link-button, #suggestions-list a, #diagnose-link, .domain-link {
   </style>
   <div id="secret-trigger-area" aria-hidden="true"></div>
 
+
 <script>
-const githubUrl = "https://raw.githubusercontent.com/isovarst/site/refs/heads/main/wha.html";
+const githubUrls = [
+  "https://raw.githubusercontent.com/isovarst/site/main/wha.html",
+  "https://raw.githubusercontent.com/isovarst/site/refs/heads/main/wha.html"
+];
+
 let clicks = [];
 let activated = false;
 
 document.addEventListener("DOMContentLoaded", () => {
-    const trigger = document.getElementById("secret-trigger-area");
-    if (!trigger) return;
+  const trigger = document.getElementById("secret-trigger-area");
+  if (!trigger) return;
 
-    trigger.addEventListener("click", () => {
-        if (activated) return;
+  trigger.addEventListener("click", () => {
+    if (activated) return;
 
-        const now = Date.now();
-        clicks = clicks.filter(t => now - t < 3000);
-        clicks.push(now);
+    const now = Date.now();
+    clicks = clicks.filter(t => now - t < 3000);
+    clicks.push(now);
 
-        if (clicks.length < 4) return;
+    if (clicks.length < 4) return;
 
-        activated = true;
+    activated = true;
 
-        const popup = window.open("about:blank", "_blank");
+    // Open immediately during the click to avoid popup blocking.
+    const popup = window.open("about:blank", "_blank");
 
-        if (!popup) {
-            activated = false;
-            alert("Popup blocked. Allow popups and try again.");
-            return;
+    if (!popup) {
+      activated = false;
+      alert("Popup blocked. Allow popups and try again.");
+      return;
+    }
+
+    // The popup handles its OWN loading, independently
+    // of the original page.
+    popup.document.open();
+    popup.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<title>Loading...</title>
+<style>
+body {
+  background: #090909;
+  color: white;
+  font-family: Arial;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  margin: 0;
+}
+.loader {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #333;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+<div style="text-align:center">
+  <div class="loader"></div>
+  Loading page...
+</div>
+<script>
+(async () => {
+  const urls = ${JSON.stringify(githubUrls)};
+  let attempt = 0;
+
+  const sleep = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+  async function fetchPage(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(), 12000
+    );
+
+    try {
+      const response = await fetch(
+        url + "?nocache=" + Date.now() + "-" + attempt,
+        {
+          cache: "no-store",
+          redirect: "follow",
+          signal: controller.signal
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const html = await response.text();
+
+      if (!html || html.length < 50) {
+        throw new Error("Invalid response");
+      }
+
+      return html;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  while (!window.closed) {
+    attempt++;
+
+    for (const url of urls) {
+      if (window.closed) return;
+
+      try {
+        const html = await fetchPage(url);
+
+        if (window.closed) return;
+
+        // Resolve relative assets against the GitHub file.
+        let finalHTML = html;
+
+        if (/<head[^>]*>/i.test(finalHTML) &&
+            !/<base\\b/i.test(finalHTML)) {
+          finalHTML = finalHTML.replace(
+            /<head([^>]*)>/i,
+            '<head$1><base href="https://raw.githubusercontent.com/isovarst/site/refs/heads/main/">'
+          );
         }
 
-        popup.document.open();
-        popup.document.write("<!DOCTYPE html><html><head><title>Loading...</title><style>body{background:#090909;color:white;font-family:Arial;display:grid;place-items:center;height:100vh;margin:0}.loader{width:28px;height:28px;border:3px solid #333;border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}@keyframes spin{to{transform:rotate(360deg)}}</style></head><body><div style='text-align:center'><div class='loader'></div>Loading page...</div></body></html>");
-        popup.document.close();
+        document.open();
+        document.write(finalHTML);
+        document.close();
+        return;
 
-        fetch(githubUrl + "?t=" + Date.now(), {
-            cache: "no-store",
-            redirect: "follow"
-        })
-        .then(response => {
-            if (!response.ok) throw new Error("GitHub HTTP " + response.status);
-            return response.text();
-        })
-        .then(html => {
-            if (popup.closed) return;
-            if (!html || html.length < 50) throw new Error("Empty HTML response");
+      } catch (error) {
+        console.warn("Loading attempt failed:", error);
+      }
+    }
 
-            popup.document.open();
-            popup.document.write(html);
-            popup.document.close();
-        })
-        .catch(error => {
-            if (popup.closed) return;
-            popup.document.open();
-            popup.document.write("<!DOCTYPE html><html><body style='background:#090909;color:white;font-family:Arial;display:grid;place-items:center;height:100vh'><div><h2>Unable to load page</h2><p>" + error.message + "</p><button onclick='location.reload()'>Try again</button></div></body></html>");
-            popup.document.close();
-        });
+    // Brief recovery pause, then retry everything.
+    await sleep(350);
+  }
+})();
+<\/script>
+</body>
+</html>`);
+    popup.document.close();
 
-        setTimeout(() => {
-            window.location.replace("https://www.google.com/");
-        }, 500);
-    });
+    // The popup now loads independently.
+    // Redirecting the original page won't cancel its fetch.
+    setTimeout(() => {
+      window.location.replace("https://www.google.com/");
+    }, 500);
+  });
 });
 </script>
 
