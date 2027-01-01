@@ -779,6 +779,90 @@ body.wn-open{overflow:hidden}
   .tutorial-banner-copy span{font-size:11px}
 }
 
+.wn-feature-new{
+  position:relative;
+  width:100%;
+  height:190px;
+  overflow:hidden;
+  border-radius:10px;
+  background:#111;
+}
+.wn-feature-new>img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.wn-feature-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:18px;
+  background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 85%);
+}
+.wn-feature-overlay>span{
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:700;
+  color:#ddd;
+}
+.wn-feature-overlay h1{
+  margin:5px 0 0;
+  font-size:34px;
+  line-height:.95;
+  font-weight:900;
+  letter-spacing:-1px;
+  color:white;
+}
+.wn-announcements{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin-top:12px;
+}
+.wn-announcement{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px;
+  border:1px solid var(--border,rgba(255,255,255,.12));
+  border-radius:9px;
+  background:rgba(255,255,255,.035);
+}
+.wn-announcement img{
+  width:54px;
+  height:54px;
+  object-fit:cover;
+  border-radius:7px;
+  flex-shrink:0;
+}
+.wn-announcement>div{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+.wn-announcement b{
+  font-size:14px;
+}
+.wn-announcement>div span{
+  font-size:12px;
+  opacity:.65;
+}
+.wn-status{
+  margin-left:auto;
+  flex-shrink:0;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1px;
+  padding:5px 7px;
+  border-radius:5px;
+  background:rgba(255,255,255,.09);
+  opacity:.7;
+}
+
 </style>
 <style>
 /* pf-inject.css */
@@ -1012,53 +1096,45 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
 
 <div id="whatsNew" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
   <div class="wn-box">
-
     <div class="wn-head">
       <b id="wnTitle">what's new</b>
       <span class="wn-ver">Update 3.0</span>
     </div>
-
     <div class="wn-body">
-        <div class="wn-sec">
-          <h4>newest</h4>
-
-          <div class="wn-cards">
-            <div class="wn-card wn-feature">
-              <div class="wn-kicker">New game</div>
-              <b>NBA 4K<br>ADDED</b>
-              <div class="wn-sub">Now playable in Games</div>
-            </div>
-
-            <div class="wn-card">
-              <b>NBA 2K12 ADDED</b>
-              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQteYCC29ltpp6ag8KcYFxoqD2X6xYORCq98ixojT5bxb0uSDzEW5altx5t&s=10" alt="NBA 2K12">
-            </div>
-
-            <div class="wn-card">
-              <b>LIVE TV 2 ADDED</b>
-              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAY4pXpdH4KhhROoFeCTGgQwiPWocTqmLOtvEQG_h6fQ&s=10" alt="Live TV 2">
-            </div>
-
-            <div class="wn-card">
-              <b>CINEJOY ADDED</b>
-              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWeIzC2Bk1ySFe69zWY1T6izWdLDgdsIew79dLV2NKVw&s" alt="Cinejoy">
-            </div>
-
-            <div class="wn-card">
-              <b>CORK7 ADDED</b>
-              <img src="https://cork7.com/brand/cork7-share.jpg" alt="Cork7">
-            </div>
+      <div class="wn-sec">
+        <div class="wn-feature-new">
+          <img src="https://www.rockstargames.com/VI/_next/static/media/an-extended-look.0ijbsha5fo1te.jpg?akim=1&imdensity=1&imwidth=3840" alt="GTA VI">
+          <div class="wn-feature-overlay">
+            <span>NEW ADDITION</span>
+            <h1>GTA 6<br>MISSION</h1>
           </div>
-
         </div>
+        <div class="wn-announcements">
+          <div class="wn-announcement">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQemiXiEF0wbjtxXlTEhW1uRCEkjJlqcQifasD6g5vXuw&s=10" alt="Clash Royale">
+            <div>
+              <b>Clash Royale</b>
+              <span>Coming soon</span>
+            </div>
+            <span class="wn-status">SOON</span>
+          </div>
+          <div class="wn-announcement">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVN8cfCj3IAyKYZ8Dk8NrcvhZ564JOs2L6IqlA6jDI7b68kQDE9WYTIkc&s=10" alt="Red Dead Redemption">
+            <div>
+              <b>Red Dead Redemption 1</b>
+              <span>Coming soon</span>
+            </div>
+            <span class="wn-status">SOON</span>
+          </div>
+        </div>
+      </div>
     </div>
-
     <div class="wn-foot">
       <button id="whatsNewGo" type="button">got it</button>
     </div>
-
   </div>
 </div>
+
 
 <header>
   <div class="header-content">
@@ -3171,6 +3247,13 @@ var MINE_SEED=[
  icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWeIzC2Bk1ySFe69zWY1T6izWdLDgdsIew79dLV2NKVw&s",
  kind:"game",tags:"movies, streaming, video, film",author:"isovarst",
  note:"a new streaming platform for free"},
+
+{id:"m-gta6",name:"GTA 6 Mission",builtIn:true,
+ link:"https://raw.githubusercontent.com/isovarst/site/refs/heads/main/gta6",
+ icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXEFfkFH8WFQj9DqiRv4kZ-kB2B5jC1gRIk93aYIlaUg&s=10",
+ kind:"game",tags:"gta",author:"isovarst",
+ note:"This is just 1 mission in the game but it renders full game coming soon"},
+
 {id:"m-livetv2",name:"Live TV 2",builtIn:true,
  link:"https://raw.githubusercontent.com/isovarst/site/refs/heads/main/Live%20Tv2",
  icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAY4pXpdH4KhhROoFeCTGgQwiPWocTqmLOtvEQG_h6fQ&s=10",
@@ -6126,6 +6209,7 @@ setInterval(function(){
   /* ------------------------------------------------------------------ */
   var portsGrid = $('pfPortsGrid');
   var preferredPortNames = [
+'GTA 6 Mission',
     'NBA 4K',
     'NBA 2K12',
     'DEEEER Simulator',
@@ -6136,7 +6220,7 @@ setInterval(function(){
     'Cork7',
     'Among Us (WASM)',
     'Subway Surfers',
-    'GTA III'
+    'GTA III',
   ];
   var portsInitTimer = null;
   var portsReady = false;
