@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTA VI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:100%;height:100vh;overflow:hidden;font-family:Arial,sans-serif;background:#111 url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRb_AYnXQ_AEdNtPrjzLwSjIderJWD_oxEDQVfiu2t9hsz2mv7lFUpCxa3l&s=10") center/cover no-repeat;color:white;display:flex;align-items:center;justify-content:center}
+#panel{width:min(340px,90vw);padding:25px;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);border-radius:13px;text-align:center}
+button{width:100%;padding:13px;margin-top:10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.12);color:white;font-size:14px;cursor:pointer;transition:.2s}
+button:hover{background:rgba(255,255,255,.24)}
+button:disabled{opacity:.4;cursor:default}
+#progressArea{display:none;margin-top:20px}
+#track{height:7px;width:100%;background:rgba(255,255,255,.18);border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0%;background:#fff;border-radius:20px;transition:width .15s}
+#bar.indeterminate{width:35%;animation:move 1.2s infinite ease-in-out}
+@keyframes move{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+#percent{font-size:24px;margin-bottom:12px;font-weight:500}
+#details{font-size:12px;color:#ccc;margin-top:10px}
+#play,#clear{display:none}
+#clear{opacity:.65;font-size:12px;padding:9px}
+#error{color:#ff8585;font-size:12px;margin-top:12px;word-break:break-word}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="progressArea">
+<div id="percent">0%</div>
+<div id="track"><div id="bar"></div></div>
+<div id="details">Preparing...</div>
+</div>
+<button id="download">Download</button>
+<button id="play">Play</button>
+<button id="clear">Clear cache</button>
+<div id="error"></div>
+</div>
+<script>
+"use strict";
+
+const GAME_URL="https://gta6-chunks.iso-varst.workers.dev/";
+const DB_NAME="GTA6_CACHE";
+const STORE="game";
+const KEY="downloaded_game";
+
+const downloadBtn=document.getElementById("download");
+const playBtn=document.getElementById("play");
+const clearBtn=document.getElementById("clear");
+const area=document.getElementById("progressArea");
+const bar=document.getElementById("bar");
+const percent=document.getElementById("percent");
+const details=document.getElementById("details");
+const errorBox=document.getElementById("error");
+
+let db;
+let downloading=false;
+
+function openDB(){
+return new Promise((resolve,reject)=>{
+const request=indexedDB.open(DB_NAME,1);
+request.onupgradeneeded=()=>{
+const database=request.result;
+if(!database.objectStoreNames.contains(STORE)){
+database.createObjectStore(STORE);
+}
+};
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error);
+});
+}
+
+function getDB(){
+return db?Promise.resolve(db):openDB().then(x=>(db=x));
+}
+
+async function saveGame(blob){
+const database=await getDB();
+return new Promise((resolve,reject)=>{
+const tx=database.transaction(STORE,"readwrite");
+tx.objectStore(STORE).put(blob,KEY);
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+tx.onabort=()=>reject(tx.error);
+});
+}
+
+async function getGame(){
+const database=await getDB();
+return new Promise((resolve,reject)=>{
+const tx=database.transaction(STORE,"readonly");
+const request=tx.objectStore(STORE).get(KEY);
+request.onsuccess=()=>resolve(request.result||null);
+request.onerror=()=>reject(request.error);
+});
+}
+
+async function clearGame(){
+const database=await getDB();
+return new Promise((resolve,reject)=>{
+const tx=database.transaction(STORE,"readwrite");
+tx.objectStore(STORE).delete(KEY);
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+});
+}
+
+function formatMB(bytes){
+return (bytes/1024/1024).toFixed(1)+" MB";
+}
+
+function setProgress(loaded,total){
+if(total>0){
+const value=Math.min(100,loaded/total*100);
+bar.classList.remove("indeterminate");
+bar.style.width=value+"%";
+percent.textContent=Math.floor(value)+"%";
+details.textContent=formatMB(loaded)+" / "+formatMB(total);
+}else{
+bar.classList.add("indeterminate");
+percent.textContent=formatMB(loaded);
+details.textContent="Downloading...";
+}
+}
+
+async function getTotalSize(){
+try{
+const response=await fetch(GAME_URL,{
+method:"HEAD",
+cache:"no-store"
+});
+const size=Number(
+response.headers.get("X-Total-Size")||
+response.headers.get("Content-Length")
+);
+if(size>0)return size;
+}catch(e){}
+
+try{
+const response=await fetch(GAME_URL,{
+headers:{"Range":"bytes=0-0"},
+cache:"no-store"
+});
+const range=response.headers.get("Content-Range");
+if(range){
+const match=range.match(/\/(\d+)$/);
+if(match)return Number(match[1]);
+}
+const size=Number(response.headers.get("X-Total-Size"));
+if(size>0)return size;
+}catch(e){}
+
+return 0;
+}
+
+async function downloadGame(){
+if(downloading)return;
+downloading=true;
+errorBox.textContent="";
+downloadBtn.disabled=true;
+playBtn.style.display="none";
+clearBtn.style.display="none";
+area.style.display="block";
+bar.style.width="0%";
+bar.classList.remove("indeterminate");
+percent.textContent="0%";
+details.textContent="Connecting...";
+
+try{
+const response=await fetch(GAME_URL,{
+method:"GET",
+cache:"no-store"
+});
+
+if(!response.ok){
+throw new Error("Server returned HTTP "+response.status);
+}
+
+if(!response.body){
+throw new Error("Streaming is not supported by this browser.");
+}
+
+let total=Number(
+response.headers.get("X-Total-Size")||
+response.headers.get("Content-Length")
+);
+
+if(!total)total=await getTotalSize();
+
+const reader=response.body.getReader();
+const chunks=[];
+let loaded=0;
+
+while(true){
+const result=await reader.read();
+if(result.done)break;
+chunks.push(result.value);
+loaded+=result.value.length;
+setProgress(loaded,total);
+}
+
+if(loaded===0)throw new Error("The server returned an empty file.");
+
+if(total>0&&loaded!==total){
+throw new Error("Incomplete download. Received "+formatMB(loaded)+" of "+formatMB(total));
+}
+
+percent.textContent="100%";
+bar.classList.remove("indeterminate");
+bar.style.width="100%";
+details.textContent=formatMB(loaded)+" downloaded";
+details.textContent+=" · Complete";
+
+const blob=new Blob(chunks,{type:"text/html;charset=utf-8"});
+await saveGame(blob);
+
+playBtn.style.display="block";
+clearBtn.style.display="block";
+downloadBtn.style.display="none";
+
+}catch(e){
+errorBox.textContent=e.message;
+downloadBtn.disabled=false;
+details.textContent="Download failed";
+}
+downloading=false;
+}
+
+async function checkCache(){
+try{
+const blob=await getGame();
+if(blob&&blob.size>0){
+area.style.display="block";
+bar.classList.remove("indeterminate");
+bar.style.width="100%";
+percent.textContent="100%";
+details.textContent=formatMB(blob.size)+" · Saved";
+downloadBtn.style.display="none";
+playBtn.style.display="block";
+clearBtn.style.display="block";
+}
+}catch(e){
+errorBox.textContent="Storage unavailable";
+}
+}
+
+async function playGame(){
+try{
+playBtn.disabled=true;
+details.textContent="Loading game...";
+const blob=await getGame();
+
+if(!blob)throw new Error("Game not found in cache.");
+
+const html=await blob.text();
+if(!html.includes("<html")&&!html.includes("<!DOCTYPE")){
+throw new Error("Downloaded file is not valid HTML.");
+}
+
+document.open();
+document.write(html);
+document.close();
+
+}catch(e){
+playBtn.disabled=false;
+errorBox.textContent=e.message;
+}
+}
+
+downloadBtn.addEventListener("click",downloadGame);
+playBtn.addEventListener("click",playGame);
+
+clearBtn.addEventListener("click",async()=>{
+if(downloading)return;
+try{
+await clearGame();
+area.style.display="none";
+playBtn.style.display="none";
+clearBtn.style.display="none";
+downloadBtn.style.display="block";
+downloadBtn.disabled=false;
+percent.textContent="0%";
+bar.style.width="0%";
+errorBox.textContent="";
+}catch(e){
+errorBox.textContent="Could not clear cache: "+e.message;
+}
+});
+
+checkCache();
+</script>
+</body>
+</html>
