@@ -1093,13 +1093,13 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
 <div id="pfCursor" class="pf-cursor-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <button id="pfCursorHint" class="pf-cursor-hint" type="button" aria-label="Revert to normal mouse cursor">Prefer normal mouse? Click to revert</button>
 
-
 <div id="whatsNew" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
   <div class="wn-box">
     <div class="wn-head">
       <b id="wnTitle">what's new</b>
       <span class="wn-ver">Update 3.0</span>
     </div>
+
     <div class="wn-body">
       <div class="wn-sec">
         <div class="wn-feature-new">
@@ -1109,6 +1109,7 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
             <h1>GTA 6<br>MISSION</h1>
           </div>
         </div>
+
         <div class="wn-announcements">
           <div class="wn-announcement">
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQemiXiEF0wbjtxXlTEhW1uRCEkjJlqcQifasD6g5vXuw&s=10" alt="Clash Royale">
@@ -1118,6 +1119,7 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
             </div>
             <span class="wn-status">SOON</span>
           </div>
+
           <div class="wn-announcement">
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVN8cfCj3IAyKYZ8Dk8NrcvhZ564JOs2L6IqlA6jDI7b68kQDE9WYTIkc&s=10" alt="Red Dead Redemption">
             <div>
@@ -1126,15 +1128,24 @@ html.game-active .pf-background,html.game-active .pf-overlay{display:none!import
             </div>
             <span class="wn-status">SOON</span>
           </div>
+
+          <div class="wn-announcement">
+            <img src="https://pbs.twimg.com/profile_images/1752970366337929216/WfKIDsCg_400x400.jpg" alt="Schedule 1">
+            <div>
+              <b>Schedule 1</b>
+              <span>Added</span>
+            </div>
+            <span class="wn-status">ADDED GO PLAY</span>
+          </div>
         </div>
       </div>
     </div>
+
     <div class="wn-foot">
       <button id="whatsNewGo" type="button">got it</button>
     </div>
   </div>
 </div>
-
 
 <header>
   <div class="header-content">
@@ -3253,6 +3264,12 @@ var MINE_SEED=[
  icon:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXEFfkFH8WFQj9DqiRv4kZ-kB2B5jC1gRIk93aYIlaUg&s=10",
  kind:"game",tags:"gta",author:"isovarst",
  note:"This is just 1 mission in the game but it renders full game coming soon"},
+
+{id:"m-sched1",name:"Schedule 1",builtIn:true,
+ link:"https://raw.githubusercontent.com/isovarst/site/refs/heads/main/schedule1",
+ icon:"https://pbs.twimg.com/profile_images/1752970366337929216/WfKIDsCg_400x400.jpg",
+ kind:"game",tags:"drugs",author:"isovarst",
+ note:"Make drugs"},
 
 {id:"m-livetv2",name:"Live TV 2",builtIn:true,
  link:"https://raw.githubusercontent.com/isovarst/site/refs/heads/main/Live%20Tv2",
@@ -6209,6 +6226,7 @@ setInterval(function(){
   /* ------------------------------------------------------------------ */
   var portsGrid = $('pfPortsGrid');
   var preferredPortNames = [
+'Schedule 1',
 'GTA 6 Mission',
     'NBA 4K',
     'NBA 2K12',
